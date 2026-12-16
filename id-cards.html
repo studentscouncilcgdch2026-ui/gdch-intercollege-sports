@@ -84,6 +84,9 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button onclick="previewSampleIdFormat()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition shadow-sm">
+          👁 Preview ID Format (THIRAN 01-001)
+        </button>
         <button onclick="fetchRegistrations()" class="px-4 py-2.5 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold transition shadow-sm">
           ↻ Refresh from Google Sheet
         </button>
@@ -433,12 +436,12 @@
       ctx.fillText('ANNAMALAI NAGAR, CHIDAMBARAM - 608 002', 206, 208);
 
       // Event ribbon pill inside header
-      drawRoundedRect(ctx, 206, 226, 520, 38, 19);
-      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      drawRoundedRect(ctx, 206, 226, 480, 38, 19);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '800 18px Inter, sans-serif';
-      ctx.fillText('INTER-COLLEGE SPORTS — OFFICIAL ATHLETE ID', 228, 251);
+      ctx.fillText('THIRAN — INTER-COLLEGE SPORTS ID CARD', 228, 251);
 
       // Athlete Photo (Centered)
       const cx = W / 2;
@@ -483,16 +486,16 @@
       ctx.font = '700 25px Inter, sans-serif';
       wrapTextCenter(ctx, s.collegeName, W / 2, 710, W - 110, 32, 2);
 
-      // Reference ID Badge
-      drawRoundedRect(ctx, 180, 768, W - 360, 56, 14);
+      // Reference ID Badge (THIRAN 01-001)
+      drawRoundedRect(ctx, 195, 768, W - 390, 60, 14);
       ctx.fillStyle = '#EFF6FF';
       ctx.fill();
-      ctx.strokeStyle = '#1D4ED8';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#0B2A8F';
+      ctx.lineWidth = 3;
       ctx.stroke();
       ctx.fillStyle = '#0B2A8F';
-      ctx.font = '800 28px "JetBrains Mono", monospace';
-      ctx.fillText(s.registrationId, W / 2, 806);
+      ctx.font = '800 34px "JetBrains Mono", monospace';
+      ctx.fillText(s.registrationId, W / 2, 809);
 
       // Details Box
       drawRoundedRect(ctx, 56, 850, W - 112, 232, 20);
@@ -700,8 +703,32 @@
         .replace(/"/g, '&quot;');
     }
 
+    async function previewSampleIdFormat() {
+      const sample = {
+        registrationId: 'THIRAN 01-001',
+        fullName: 'SAMPLE STUDENT NAME',
+        collegeName: 'Government Dental College & Hospital, Cuddalore Dt',
+        age: 20,
+        gender: 'Male',
+        phone: '9876543210',
+        selectedSports: 'Inter-College Cricket, Badminton',
+        transactionId: 'UTR123456789012',
+        totalFee: 1800,
+      };
+      activeStudent = sample;
+      document.getElementById('previewEmpty').classList.add('hidden');
+      document.getElementById('previewActive').classList.remove('hidden');
+      document.getElementById('previewSubText').textContent = 'Sample Format Preview (THIRAN 01-001)';
+      const logo = await loadLogo();
+      renderIdCardToCanvas(document.getElementById('idCardCanvas'), sample, null, logo);
+    }
+
     loadLogo();
     fetchRegistrations();
+    // Show sample ID card format immediately on load if sheet has 0 students yet
+    setTimeout(() => {
+      if (!activeStudent && allStudents.length === 0) previewSampleIdFormat();
+    }, 900);
   </script>
 </body>
 </html>

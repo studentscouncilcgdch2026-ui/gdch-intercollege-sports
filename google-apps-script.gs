@@ -20,7 +20,7 @@ const PHOTOS_FOLDER_NAME = 'Participant_Photos';
 const RECEIPTS_FOLDER_NAME = 'Payment_Receipts';
 
 const HEADERS = [
-  'Reference ID',
+  'Registration No',
   'Submitted At',
   'Full Name',
   'Age',
@@ -119,6 +119,7 @@ function doPost(e) {
     const email = String(data.email || '').trim().toLowerCase();
     const phone = String(data.phone || '').trim();
     const collegeName = String(data.collegeName || '').trim();
+    const collegeCode = String(data.collegeCode || '01').replace(/\D/g, '').padStart(2, '0');
     const teamName = String(data.teamName || '').trim();
     const transactionId = String(data.transactionId || '').trim().toUpperCase();
     const selectedSports = Array.isArray(data.selectedSports) ? data.selectedSports : [];
@@ -133,42 +134,52 @@ function doPost(e) {
 
     const sheet = getOrCreateSheet_();
 
-    // Prevent duplicate Transaction IDs
+    // Prevent duplicate Transaction IDs & compute next sequential student number for this college (THIRAN 01-001, 01-002...)
     const lastRow = sheet.getLastRow();
+    const idPrefix = 'THIRAN ' + collegeCode + '-';
+    let maxCollegeSeq = 0;
+
     if (lastRow >= 2) {
+      const existingIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
       const txnValues = sheet.getRange(2, 12, lastRow - 1, 1).getValues();
-      for (let i = 0; i < txnValues.length; i++) {
+      for (let i = 0; i < existingIds.length; i++) {
+        const regNo = String(existingIds[i][0] || '').trim().toUpperCase();
+        if (regNo.indexOf(idPrefix) === 0) {
+          const numPart = parseInt(regNo.substring(idPrefix.length), 10);
+          if (!isNaN(numPart) && numPart > maxCollegeSeq) {
+            maxCollegeSeq = numPart;
+          }
+        }
         if (String(txnValues[i][0] || '').trim().toUpperCase() === transactionId) {
-          const existingRef = sheet.getRange(i + 2, 1).getValue();
           return jsonResponse({
             ok: false,
-            error: 'Transaction ID "' + transactionId + '" is already registered under Reference ID ' + existingRef + '.',
+            error: 'Transaction ID "' + transactionId + '" is already registered under ' + regNo + '.',
           });
         }
       }
     }
 
-    const seq = String(Math.max(1, lastRow)).padStart(4, '0');
-    const rand = Math.floor(10 + Math.random() * 89);
-    const registrationId = 'GDCH-SPT-2026-' + seq + rand;
+    const nextSeq = String(maxCollegeSeq + 1).padStart(3, '0');
+    const registrationId = idPrefix + nextSeq; // e.g. THIRAN 01-001
 
     const rootFolder = getOrCreateFolder_(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
     const photosFolder = getOrCreateFolder_(rootFolder, PHOTOS_FOLDER_NAME);
     const receiptsFolder = getOrCreateFolder_(rootFolder, RECEIPTS_FOLDER_NAME);
 
+    const safeRegId = registrationId.replace(/\s+/g, '_');
     const safeName = fullName.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 35);
     const safeCollege = collegeName.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 25);
 
     const photoLink = saveDataUrlToDrive_(
       data.photoDataUrl,
       photosFolder,
-      registrationId + '_' + safeName + '_' + safeCollege
+      safeRegId + '_' + safeName + '_' + safeCollege
     );
 
     const receiptLink = saveDataUrlToDrive_(
       data.receiptDataUrl,
       receiptsFolder,
-      registrationId + '_TXN_' + transactionId.replace(/[^a-zA-Z0-9]+/g, '_')
+      safeRegId + '_TXN_' + transactionId.replace(/[^a-zA-Z0-9]+/g, '_')
     );
 
     const sportsList = selectedSports.map(function (s) {
