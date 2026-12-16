@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Government Dental College &amp; Hospital, Cuddalore Dt — Inter-College Sports Registration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F3F6FB;
+      color: #0F172A;
+    }
+    h1, h2, h3, .font-display { font-family: 'Outfit', sans-serif; }
+    .font-mono-id { font-family: 'JetBrains Mono', monospace; }
+
+    .card-light {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+    }
+    .field-input {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      color: #0F172A;
+      border-radius: 0.75rem;
+      padding: 0.68rem 0.9rem;
+      font-size: 0.9rem;
+      width: 100%;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: #1D4ED8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+    .field-input::placeholder { color: #94A3B8; }
+    .gender-option input:checked + span {
+      background: #EFF6FF;
+      border-color: #1D4ED8;
+      color: #1E3A8A;
+      box-shadow: 0 0 0 1px #1D4ED8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- TOP COLLEGE ACCENT BAR -->
+  <div class="h-1.5 w-full bg-gradient-to-r from-[#0B2A8F] via-[#1D4ED8] to-[#D97706]"></div>
+
+  <div class="max-w-3xl mx-auto py-7 px-4 sm:px-6 space-y-5">
+
+    <!-- OFFICIAL COLLEGE HEADER WITH LOGO -->
+    <header class="card-light rounded-3xl p-6 sm:p-8 text-center space-y-3.5">
+      <div class="flex justify-center">
+        <img
+          src="./college-logo.jpg"
+          alt="Government Dental College and Hospital Logo"
+          class="w-28 h-28 sm:w-32 sm:h-32 object-contain"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <h1 class="font-display text-xl sm:text-3xl font-black tracking-wide text-[#0B2A8F] uppercase leading-tight">
+          Government Dental College &amp; Hospital, Cuddalore Dt
+        </h1>
+        <p class="text-xs sm:text-sm font-bold tracking-[0.12em] text-[#991B1B] uppercase">
+          Annamalai Nagar, Chidambaram - 608 002
+        </p>
+        <div class="pt-1.5">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs sm:text-sm font-bold text-[#1D4ED8]">
+            Inter-College Sports Event — Online Registration
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SIMPLE TAB BAR -->
+    <div class="card-light rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
+      <button
+        id="tabBtnRegister"
+        type="button"
+        onclick="switchTab('register')"
+        class="py-3 rounded-xl text-sm font-extrabold transition bg-[#0B2A8F] text-white shadow-sm"
+      >
+        Registration
+      </button>
+      <button
+        id="tabBtnEvents"
+        type="button"
+        onclick="switchTab('events')"
+        class="py-3 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+      >
+        Sports Events & Fees
+      </button>
+    </div>
+
+    <!-- TAB 1: DIRECT REGISTRATION FORM -->
+    <main id="tabRegister">
+      <form id="sportsRegForm" onsubmit="submitRegistration(event)" class="card-light rounded-3xl p-6 sm:p-8 space-y-7">
+
+        <!-- 1. PARTICIPANT DETAILS FIRST -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-slate-200 pb-2.5">
+            <span class="w-7 h-7 rounded-lg bg-[#0B2A8F] text-white text-xs font-extrabold flex items-center justify-center">1</span>
+            <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-[#0B2A8F]">Participant Details</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Full Name <span class="text-red-600">*</span></label>
+              <input id="regFullName" required class="field-input" placeholder="Enter participant full name" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Age <span class="text-red-600">*</span></label>
+              <input id="regAge" type="number" min="15" max="45" required class="field-input" placeholder="e.g. 20" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Gender <span class="text-red-600">*</span></label>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="gender-option cursor-pointer">
+                  <input type="radio" name="regGender" value="Male" required class="sr-only" />
+                  <span class="flex items-center justify-center py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Male</span>
+                </label>
+                <label class="gender-option cursor-pointer">
+                  <input type="radio" name="regGender" value="Female" required class="sr-only" />
+                  <span class="flex items-center justify-center py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Female</span>
+                </label>
+                <label class="gender-option cursor-pointer">
+                  <input type="radio" name="regGender" value="Other" required class="sr-only" />
+                  <span class="flex items-center justify-center py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Other</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Email Address <span class="text-red-600">*</span></label>
+              <input id="regEmail" type="email" required class="field-input" placeholder="example@email.com" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Phone Number <span class="text-red-600">*</span></label>
+              <input id="regPhone" type="tel" required minlength="10" class="field-input" placeholder="10-digit mobile number" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">College Name <span class="text-red-600">*</span></label>
+              <input id="regCollege" required class="field-input" placeholder="Enter your college name" />
+            </div>
+          </div>
+
+          <!-- PARTICIPANT PHOTO UPLOAD -->
+          <div class="pt-1">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+              Participant Photo (For ID Card &amp; Certificate) <span class="text-red-600">*</span>
+            </label>
+            <div onclick="document.getElementById('regPhotoInput').click()" class="cursor-pointer rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 transition p-4 flex items-center gap-4">
+              <div id="photoBoxEmpty" class="w-16 h-16 shrink-0 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shadow-sm">📷</div>
+              <img id="photoPreviewImg" alt="Participant Photo" class="hidden w-16 h-16 shrink-0 rounded-xl object-cover border-2 border-[#1D4ED8] shadow-sm" />
+              <div class="min-w-0">
+                <div id="photoStatusText" class="text-sm font-bold text-[#0B2A8F]">Click to Upload Participant Photo</div>
+                <p class="text-xs text-slate-500">Clear passport-size / face photo (JPG or PNG)</p>
+              </div>
+              <input id="regPhotoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. SELECTING SPORTS EVENTS SECOND -->
+        <div class="space-y-3.5 pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-[#0B2A8F] text-white text-xs font-extrabold flex items-center justify-center">2</span>
+              <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-[#0B2A8F]">
+                Select Sports Events <span class="text-red-600">*</span>
+              </h2>
+            </div>
+            <span id="selectedSportsFeeBadge" class="font-mono-id px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-xs font-bold text-amber-800">
+              Total Fee: ₹0
+            </span>
+          </div>
+
+          <div id="sportChipsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+          <!-- OPTIONAL TEAM NAME (ONLY IF TEAM SPORT SELECTED) -->
+          <div id="teamNameRow" class="hidden pt-2 space-y-1.5">
+            <label class="block text-xs font-bold text-slate-700">Team Name (Optional — for team sports)</label>
+            <input id="regTeamName" class="field-input" placeholder="Enter your team name" />
+          </div>
+        </div>
+
+        <!-- 3. PAYMENT TRANSACTION ID -->
+        <div class="space-y-4 pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-[#0B2A8F] text-white text-xs font-extrabold flex items-center justify-center">3</span>
+              <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-[#0B2A8F]">Payment Details</h2>
+            </div>
+            <div class="text-xs text-slate-600 font-medium">
+              UPI ID: <code id="upiIdDisplay" class="font-mono-id text-[#0B2A8F] font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">gdchsports@upi</code>
+              <button type="button" onclick="copyUpi()" class="ml-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-300">Copy</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Payment Transaction ID / UTR <span class="text-red-600">*</span></label>
+              <input id="regTxnId" required class="field-input font-mono-id uppercase" placeholder="Enter Transaction ID" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Payment Screenshot (Optional)</label>
+              <label class="field-input cursor-pointer flex items-center justify-between text-xs text-slate-600 hover:bg-slate-50">
+                <span id="receiptLabel" class="truncate">Choose screenshot image...</span>
+                <span class="text-[#1D4ED8] font-bold shrink-0 ml-2">Upload</span>
+                <input id="regReceiptInput" type="file" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="formError" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-700 text-xs font-bold"></div>
+
+        <button id="submitBtn" type="submit" class="w-full py-3.5 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white font-extrabold text-sm tracking-wide transition shadow-md">
+          Submit Registration
+        </button>
+      </form>
+
+      <!-- SIMPLE CONFIRMATION CARD AFTER SUBMIT -->
+      <div id="successCard" class="hidden card-light rounded-3xl p-8 text-center space-y-5">
+        <div class="w-16 h-16 mx-auto rounded-full bg-emerald-50 border-2 border-emerald-500 text-emerald-600 flex items-center justify-center text-3xl font-black">✓</div>
+        <div class="space-y-1">
+          <h2 class="font-display text-2xl font-black text-[#0B2A8F]">Registration Submitted Successfully</h2>
+          <p class="text-xs text-slate-600">Your details, photo, and payment Transaction ID have been received by the Sports Committee.</p>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-left text-xs space-y-2 max-w-md mx-auto">
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Reference ID</span><span id="doneRefId" class="font-mono-id font-bold text-[#0B2A8F]"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Name</span><span id="doneName" class="font-bold text-slate-900"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">College</span><span id="doneCollege" class="font-semibold text-slate-800 text-right"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Sports</span><span id="doneSports" class="font-semibold text-[#1D4ED8] text-right"></span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500">Transaction ID</span><span id="doneTxn" class="font-mono-id font-bold text-emerald-700"></span></div>
+        </div>
+
+        <button type="button" onclick="resetForm()" class="px-6 py-3 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white font-extrabold text-xs uppercase tracking-wider transition">
+          Register Another Participant
+        </button>
+      </div>
+    </main>
+
+    <!-- TAB 2: SIMPLE SPORTS EVENTS & FEES LIST -->
+    <section id="tabEvents" class="hidden card-light rounded-3xl p-6 sm:p-7 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <h2 class="font-display text-xl font-black text-[#0B2A8F]">Inter-College Sports Events</h2>
+          <p class="text-xs text-slate-500">Select any sport here and it will be pre-selected in the Registration tab.</p>
+        </div>
+        <button type="button" onclick="switchTab('register')" class="px-4 py-2 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold transition">
+          Go to Registration →
+        </button>
+      </div>
+      <div id="eventsListContainer" class="space-y-2.5"></div>
+    </section>
+
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl font-bold text-xs shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // GOOGLE SHEETS + GOOGLE DRIVE WEB APP URL
+    // Paste your deployed Google Apps Script Web App URL between the quotes below:
+    // Example: 'https://script.google.com/macros/s/AKfycb.../exec'
+    // =========================================================================
+    const GOOGLE_SHEET_WEBAPP_URL = '';
+
+    const FALLBACK_SPORTS = [
+      { id: 'spt_cricket_m', title: 'Inter-College Cricket', genderCategory: "Men's", format: 'Team (11 + 4 Subs)', isTeamSport: true, fee: 1500, feeUnit: 'per team', hallOrVenue: 'Main Cricket Ground' },
+      { id: 'spt_football_m', title: '7-A-Side Football', genderCategory: "Men's", format: 'Team (7 + 3 Subs)', isTeamSport: true, fee: 1200, feeUnit: 'per team', hallOrVenue: 'Campus Turf Arena' },
+      { id: 'spt_basketball_mw', title: 'Basketball Championship', genderCategory: "Men's & Women's", format: 'Team (5 + 3 Subs)', isTeamSport: true, fee: 1000, feeUnit: 'per team', hallOrVenue: 'Basketball Court' },
+      { id: 'spt_volleyball_mw', title: 'Volleyball Knockout', genderCategory: "Men's & Women's", format: 'Team (6 + 3 Subs)', isTeamSport: true, fee: 900, feeUnit: 'per team', hallOrVenue: 'Sports Complex Court A' },
+      { id: 'spt_throwball_w', title: 'Throwball Tournament', genderCategory: "Women's", format: 'Team (7 + 3 Subs)', isTeamSport: true, fee: 800, feeUnit: 'per team', hallOrVenue: 'Sports Complex Court B' },
+      { id: 'spt_kabaddi_m', title: 'Kabaddi Inter-College', genderCategory: "Men's", format: 'Team (7 + 3 Subs)', isTeamSport: true, fee: 900, feeUnit: 'per team', hallOrVenue: 'Kabaddi Mat Arena' },
+      { id: 'spt_badminton_mw', title: 'Badminton (Singles & Doubles)', genderCategory: "Men's & Women's", format: 'Solo / Pair', isTeamSport: false, fee: 300, feeUnit: 'per entry', hallOrVenue: 'Indoor Shuttle Hall' },
+      { id: 'spt_tt_mw', title: 'Table Tennis Singles', genderCategory: "Men's & Women's", format: 'Individual', isTeamSport: false, fee: 250, feeUnit: 'per player', hallOrVenue: 'Recreation Hall' },
+      { id: 'spt_athletics_mw', title: 'Athletics (100m / 200m / Relay)', genderCategory: "Men's & Women's", format: 'Individual / Relay', isTeamSport: false, fee: 200, feeUnit: 'per athlete', hallOrVenue: 'Athletics Track' },
+      { id: 'spt_chess_open', title: 'Chess Open', genderCategory: 'Open', format: 'Individual', isTeamSport: false, fee: 200, feeUnit: 'per player', hallOrVenue: 'Seminar Hall B' },
+    ];
+
+    let sportsCatalog = FALLBACK_SPORTS;
+    let hostUpiId = 'gdchsports@upi';
+    let serverOnline = false;
+    const selectedIds = new Set();
+    let photoDataUrl = '';
+    let receiptDataUrl = '';
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl font-bold text-xs shadow-lg ${
+        isError ? 'bg-red-600 text-white' : 'bg-[#0B2A8F] text-white'
+      }`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function switchTab(tab) {
+      const isReg = tab === 'register';
+      document.getElementById('tabRegister').classList.toggle('hidden', !isReg);
+      document.getElementById('tabEvents').classList.toggle('hidden', isReg);
+
+      document.getElementById('tabBtnRegister').className = isReg
+        ? 'py-3 rounded-xl text-sm font-extrabold transition bg-[#0B2A8F] text-white shadow-sm'
+        : 'py-3 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100';
+      document.getElementById('tabBtnEvents').className = !isReg
+        ? 'py-3 rounded-xl text-sm font-extrabold transition bg-[#0B2A8F] text-white shadow-sm'
+        : 'py-3 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100';
+    }
+
+    async function initPortal() {
+      try {
+        const res = await fetch('/api/sports/public');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok) {
+            serverOnline = true;
+            if (data.sports && data.sports.length) sportsCatalog = data.sports;
+            if (data.upiId) hostUpiId = data.upiId;
+          }
+        }
+      } catch (_) {
+        serverOnline = false;
+      }
+      document.getElementById('upiIdDisplay').textContent = hostUpiId;
+      renderSports();
+    }
+
+    function toggleSport(id) {
+      if (selectedIds.has(id)) selectedIds.delete(id);
+      else selectedIds.add(id);
+      renderSports();
+    }
+
+    function getSelectedSports() {
+      return sportsCatalog.filter(s => selectedIds.has(s.id));
+    }
+
+    function renderSports() {
+      const selected = getSelectedSports();
+      const totalFee = selected.reduce((sum, s) => sum + Number(s.fee || 0), 0);
+      document.getElementById('selectedSportsFeeBadge').textContent = `Total Fee: ₹${totalFee}`;
+
+      const hasTeam = selected.some(s => s.isTeamSport);
+      document.getElementById('teamNameRow').classList.toggle('hidden', !hasTeam);
+
+      // Registration form sport selection cards
+      document.getElementById('sportChipsContainer').innerHTML = sportsCatalog.map(sp => {
+        const on = selectedIds.has(sp.id);
+        return `
+          <button
+            type="button"
+            onclick="toggleSport('${sp.id}')"
+            class="text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+              on
+                ? 'bg-blue-50 border-[#1D4ED8] ring-1 ring-[#1D4ED8] text-slate-900'
+                : 'bg-white border-slate-200 text-slate-700 hover:border-blue-300 hover:bg-slate-50'
+            }"
+          >
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate ${on ? 'text-[#0B2A8F]' : 'text-slate-800'}">${escapeHtml(sp.title)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(sp.genderCategory || '')} • ${escapeHtml(sp.format || '')}</div>
+            </div>
+            <div class="shrink-0 text-right">
+              <div class="font-mono-id text-xs font-bold ${on ? 'text-[#0B2A8F]' : 'text-slate-700'}">₹${sp.fee}</div>
+              <div class="text-[10px] font-extrabold ${on ? 'text-emerald-700' : 'text-slate-400'}">${on ? '✓ Selected' : '+ Select'}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Sports Events & Fees tab list
+      document.getElementById('eventsListContainer').innerHTML = sportsCatalog.map(sp => {
+        const on = selectedIds.has(sp.id);
+        return `
+          <div class="p-3.5 rounded-2xl border ${on ? 'bg-blue-50/70 border-[#1D4ED8]' : 'bg-slate-50 border-slate-200'} flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-slate-900">${escapeHtml(sp.title)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(sp.genderCategory || '')} • ${escapeHtml(sp.format || '')} • ${escapeHtml(sp.hallOrVenue || '')}</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-mono-id text-sm font-bold text-[#0B2A8F]">₹${sp.fee}</span>
+              <button type="button" onclick="toggleSport('${sp.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${
+                on ? 'bg-emerald-600 text-white' : 'bg-[#0B2A8F] text-white hover:bg-[#1D4ED8]'
+              }">
+                ${on ? '✓ Selected' : 'Select'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handlePhotoUpload(evt) {
+      const file = evt.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 500;
+          const c = document.createElement('canvas');
+          c.width = size;
+          c.height = size;
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = Math.max(0, (img.height - minSide) * 0.25);
+          c.getContext('2d').drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          photoDataUrl = c.toDataURL('image/jpeg', 0.88);
+          const prev = document.getElementById('photoPreviewImg');
+          prev.src = photoDataUrl;
+          prev.classList.remove('hidden');
+          document.getElementById('photoBoxEmpty').classList.add('hidden');
+          document.getElementById('photoStatusText').textContent = `Photo Uploaded (${file.name})`;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleReceiptUpload(evt) {
+      const file = evt.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 900 / img.width);
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          receiptDataUrl = c.toDataURL('image/jpeg', 0.82);
+          document.getElementById('receiptLabel').textContent = file.name;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function copyUpi() {
+      navigator.clipboard?.writeText(hostUpiId).then(() => showToast(`Copied UPI ID: ${hostUpiId}`));
+    }
+
+    async function submitRegistration(evt) {
+      evt.preventDefault();
+      const errEl = document.getElementById('formError');
+      errEl.classList.add('hidden');
+
+      if (!photoDataUrl) {
+        return showFormError('Please upload the participant photo.');
+      }
+      const selected = getSelectedSports();
+      if (selected.length === 0) {
+        return showFormError('Please select at least one sport event.');
+      }
+
+      const genderEl = document.querySelector('input[name="regGender"]:checked');
+      const payload = {
+        fullName: document.getElementById('regFullName').value.trim(),
+        age: Number(document.getElementById('regAge').value),
+        gender: genderEl ? genderEl.value : '',
+        email: document.getElementById('regEmail').value.trim(),
+        phone: document.getElementById('regPhone').value.trim(),
+        collegeName: document.getElementById('regCollege').value.trim(),
+        teamName: document.getElementById('regTeamName').value.trim(),
+        selectedSports: selected.map(s => ({ id: s.id, title: s.title, fee: s.fee })),
+        totalFee: selected.reduce((sum, s) => sum + Number(s.fee || 0), 0),
+        transactionId: document.getElementById('regTxnId').value.trim().toUpperCase(),
+        paymentMethod: 'UPI',
+        photoDataUrl,
+        receiptDataUrl,
+      };
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting Registration...';
+
+      try {
+        let reg;
+        if (GOOGLE_SHEET_WEBAPP_URL) {
+          // Submit directly to College Google Sheets + Google Drive (works on GitHub Pages!)
+          const res = await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+          });
+          const text = await res.text();
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch (_) {
+            throw new Error('Could not read response from Google Sheets. Please check Apps Script deployment access is set to "Anyone".');
+          }
+          if (!data.ok) throw new Error(data.error || 'Registration failed.');
+          reg = {
+            ...payload,
+            registrationId: data.registrationId,
+          };
+        } else if (serverOnline) {
+          const res = await fetch('/api/sports/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Registration failed.');
+          reg = data.registration;
+        } else {
+          reg = {
+            ...payload,
+            registrationId: 'GDCH-SPT-2026-' + Math.floor(100000 + Math.random() * 899999),
+          };
+        }
+
+        document.getElementById('doneRefId').textContent = reg.registrationId;
+        document.getElementById('doneName').textContent = reg.fullName;
+        document.getElementById('doneCollege').textContent = reg.collegeName;
+        document.getElementById('doneSports').textContent = selected.map(s => s.title).join(', ');
+        document.getElementById('doneTxn').textContent = reg.transactionId;
+
+        document.getElementById('sportsRegForm').classList.add('hidden');
+        document.getElementById('successCard').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        showFormError(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Registration';
+      }
+    }
+
+    function showFormError(msg) {
+      const errEl = document.getElementById('formError');
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+    }
+
+    function resetForm() {
+      document.getElementById('sportsRegForm').reset();
+      selectedIds.clear();
+      photoDataUrl = '';
+      receiptDataUrl = '';
+      document.getElementById('photoPreviewImg').classList.add('hidden');
+      document.getElementById('photoBoxEmpty').classList.remove('hidden');
+      document.getElementById('photoStatusText').textContent = 'Click to Upload Participant Photo';
+      document.getElementById('receiptLabel').textContent = 'Choose screenshot image...';
+      document.getElementById('successCard').classList.add('hidden');
+      document.getElementById('sportsRegForm').classList.remove('hidden');
+      renderSports();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    initPortal();
+  </script>
+</body>
+</html>
