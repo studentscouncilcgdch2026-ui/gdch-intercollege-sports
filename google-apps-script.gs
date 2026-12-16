@@ -37,11 +37,72 @@ const HEADERS = [
   'Verification Status',
 ];
 
-function doGet() {
-  return jsonResponse({
-    ok: true,
-    message: 'GDCH Inter-College Sports Registration Receiver is active.',
-  });
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) ? e.parameter : {};
+    const action = String(params.action || '').toLowerCase();
+
+    // 1. Fetch all registrations from the Google Sheet (used by the Staff ID Card Generator page)
+    if (action === 'list') {
+      const sheet = getOrCreateSheet_();
+      const lastRow = sheet.getLastRow();
+      const rows = [];
+      if (lastRow >= 2) {
+        const values = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+        for (let i = 0; i < values.length; i++) {
+          const r = values[i];
+          if (!r[0]) continue;
+          const photoUrl = String(r[12] || '');
+          rows.push({
+            rowNumber: i + 2,
+            registrationId: String(r[0] || ''),
+            submittedAt: String(r[1] || ''),
+            fullName: String(r[2] || ''),
+            age: r[3],
+            gender: String(r[4] || ''),
+            email: String(r[5] || ''),
+            phone: String(r[6] || '').replace(/^'/, ''),
+            collegeName: String(r[7] || ''),
+            selectedSports: String(r[8] || ''),
+            teamName: String(r[9] || ''),
+            totalFee: Number(r[10] || 0),
+            transactionId: String(r[11] || ''),
+            photoUrl: photoUrl,
+            photoFileId: extractDriveFileId_(photoUrl),
+            receiptUrl: String(r[13] || ''),
+            status: String(r[14] || 'PENDING VERIFICATION'),
+          });
+        }
+      }
+      return jsonResponse({ ok: true, count: rows.length, registrations: rows });
+    }
+
+    // 2. Fetch a participant's Drive photo as base64 Data URL (for crisp PNG ID Card export without CORS issues)
+    if (action === 'photo' && params.fileId) {
+      const file = DriveApp.getFileById(String(params.fileId).trim());
+      const blob = file.getBlob();
+      const b64 = Utilities.base64Encode(blob.getBytes());
+      const mime = blob.getContentType() || 'image/jpeg';
+      return jsonResponse({
+        ok: true,
+        fileId: params.fileId,
+        dataUrl: 'data:' + mime + ';base64,' + b64,
+      });
+    }
+
+    return jsonResponse({
+      ok: true,
+      message: 'GDCH Inter-College Sports Registration Receiver is active.',
+    });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: 'Error: ' + err.message });
+  }
+}
+
+function extractDriveFileId_(url) {
+  if (!url) return '';
+  const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : '';
 }
 
 function doPost(e) {
@@ -193,3 +254,4 @@ function jsonResponse(obj) {
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
+

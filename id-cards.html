@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student ID Card Generator — Government Dental College &amp; Hospital, Cuddalore Dt</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F3F6FB;
+      color: #0F172A;
+    }
+    h1, h2, h3, .font-display { font-family: 'Outfit', sans-serif; }
+    .font-mono-id { font-family: 'JetBrains Mono', monospace; }
+    .card-light {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+    }
+    .field-input {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      color: #0F172A;
+      border-radius: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.875rem;
+      width: 100%;
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: #1D4ED8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printSheet, #printSheet * { visibility: visible; }
+      #printSheet {
+        position: fixed;
+        inset: 0;
+        background: #FFFFFF;
+        padding: 12mm;
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10mm;
+        align-content: start;
+      }
+      #printSheet img {
+        width: 100%;
+        max-height: 128mm;
+        object-fit: contain;
+        page-break-inside: avoid;
+        border: 1px dashed #CBD5E1;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- TOP ACCENT BAR -->
+  <div class="h-1.5 w-full bg-gradient-to-r from-[#0B2A8F] via-[#1D4ED8] to-[#D97706]"></div>
+
+  <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 space-y-5">
+
+    <!-- HEADER -->
+    <header class="card-light rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4 text-center md:text-left">
+        <img id="collegeLogoEl" src="./college-logo.jpg" alt="GDCH Logo" class="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0" />
+        <div>
+          <h1 class="font-display text-lg sm:text-2xl font-black text-[#0B2A8F] uppercase leading-tight">
+            Government Dental College &amp; Hospital, Cuddalore Dt
+          </h1>
+          <p class="text-xs font-bold tracking-[0.1em] text-[#991B1B] uppercase">
+            Annamalai Nagar, Chidambaram - 608 002
+          </p>
+          <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-bold text-[#1D4ED8]">
+            Staff Desk — Student Sports ID Card Generator (Live Google Sheet Sync)
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="fetchRegistrations()" class="px-4 py-2.5 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold transition shadow-sm">
+          ↻ Refresh from Google Sheet
+        </button>
+        <a href="./index.html" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 transition">
+          ← Registration Form
+        </a>
+      </div>
+    </header>
+
+    <!-- MAIN 2-COLUMN WORKSPACE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT 7 COLS: STUDENT LIST FROM GOOGLE SHEET -->
+      <section class="lg:col-span-7 card-light rounded-3xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-[#0B2A8F]">Registered Students</h2>
+            <p id="sheetStatusText" class="text-xs text-slate-500">Connecting to Google Sheet...</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="countBadge" class="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-extrabold text-[#0B2A8F]">0 Students</span>
+            <button id="bulkPrintBtn" onclick="printSelectedIds()" disabled class="px-3.5 py-2 rounded-xl bg-emerald-600 disabled:bg-slate-200 disabled:text-slate-400 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+              🖨 Print Selected (<span id="selectedCount">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- SEARCH & FILTER -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input id="searchInput" oninput="renderStudentList()" class="field-input sm:col-span-6" placeholder="Search by Name, College, Sport, Ref ID or TXN ID..." />
+          <select id="sportFilter" onchange="renderStudentList()" class="field-input sm:col-span-4">
+            <option value="">All Sports</option>
+          </select>
+          <button type="button" onclick="toggleSelectAllVisible()" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300">
+            Select All
+          </button>
+        </div>
+
+        <!-- TABLE / LIST -->
+        <div id="studentListBox" class="space-y-2.5 max-h-[640px] overflow-y-auto pr-1"></div>
+      </section>
+
+      <!-- RIGHT 5 COLS: LIVE ID CARD PREVIEW & DOWNLOAD -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-6 card-light rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-[#0B2A8F]">Student ID Card Preview</h2>
+            <p id="previewSubText" class="text-xs text-slate-500">Select any student from the list to generate their ID card</p>
+          </div>
+        </div>
+
+        <div id="previewEmpty" class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-10 text-center space-y-2">
+          <div class="text-3xl">🪪</div>
+          <div class="text-sm font-bold text-slate-700">No Student Selected</div>
+          <p class="text-xs text-slate-500">Click <strong>"Generate ID"</strong> next to any student on the left to load their Google Drive photo and preview their printable ID card.</p>
+        </div>
+
+        <div id="previewActive" class="hidden space-y-4">
+          <div id="photoLoadingBanner" class="hidden px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-[#1D4ED8] text-center">
+            ⏳ Fetching student photo from Google Drive...
+          </div>
+
+          <div class="flex justify-center bg-slate-100 rounded-2xl p-4 border border-slate-200">
+            <canvas id="idCardCanvas" width="900" height="1400" class="w-full max-w-[320px] h-auto rounded-2xl shadow-xl bg-white"></canvas>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="downloadCurrentIdCard()" class="py-3 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold transition shadow-sm">
+              ⬇ Download PNG
+            </button>
+            <button onclick="printSingleIdCard()" class="py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition shadow-sm">
+              🖨 Print ID Card
+            </button>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- HIDDEN BULK PRINT CONTAINER -->
+  <div id="printSheet" class="hidden"></div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl font-bold text-xs shadow-lg"></div>
+
+  <script>
+    const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzDq9YCUaC2K4rF7CnfAQopaUmpLbN_q3os3rn8C3WhqdtU5JNXytv_eXnU6IgTPzYEZg/exec';
+
+    let allStudents = [];
+    let activeStudent = null;
+    const checkedIds = new Set();
+    const photoCache = {}; // fileId -> Image object
+    let logoImgObj = null;
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl font-bold text-xs shadow-lg ${
+        isError ? 'bg-red-600 text-white' : 'bg-[#0B2A8F] text-white'
+      }`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    function loadLogo() {
+      return new Promise(resolve => {
+        if (logoImgObj) return resolve(logoImgObj);
+        const img = new Image();
+        img.onload = () => { logoImgObj = img; resolve(img); };
+        img.onerror = () => resolve(null);
+        img.src = './college-logo.jpg';
+      });
+    }
+
+    async function fetchRegistrations() {
+      const statusEl = document.getElementById('sheetStatusText');
+      statusEl.textContent = 'Fetching latest registrations from Google Sheet...';
+      document.getElementById('studentListBox').innerHTML = `
+        <div class="p-8 text-center text-xs text-slate-500">⏳ Loading students from Google Sheet...</div>
+      `;
+
+      try {
+        const res = await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?action=list`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Unable to load sheet data.');
+
+        allStudents = (data.registrations || []).reverse(); // newest first
+        statusEl.textContent = `Synced live with Google Sheet • Updated ${new Date().toLocaleTimeString()}`;
+        populateSportFilter();
+        renderStudentList();
+      } catch (err) {
+        statusEl.textContent = 'Failed to fetch from Google Sheet.';
+        document.getElementById('studentListBox').innerHTML = `
+          <div class="p-6 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold">
+            Could not load registrations: ${escapeHtml(err.message)}
+          </div>
+        `;
+      }
+    }
+
+    function populateSportFilter() {
+      const select = document.getElementById('sportFilter');
+      const current = select.value;
+      const sportSet = new Set();
+      allStudents.forEach(s => {
+        String(s.selectedSports || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => sportSet.add(x));
+      });
+      select.innerHTML = `<option value="">All Sports (${allStudents.length})</option>` +
+        Array.from(sportSet).sort().map(sp => `<option value="${escapeHtml(sp)}">${escapeHtml(sp)}</option>`).join('');
+      select.value = current;
+    }
+
+    function getFilteredStudents() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sp = document.getElementById('sportFilter').value.trim().toLowerCase();
+      return allStudents.filter(s => {
+        if (sp && !String(s.selectedSports || '').toLowerCase().includes(sp)) return false;
+        if (!q) return true;
+        return (
+          String(s.fullName || '').toLowerCase().includes(q) ||
+          String(s.collegeName || '').toLowerCase().includes(q) ||
+          String(s.selectedSports || '').toLowerCase().includes(q) ||
+          String(s.registrationId || '').toLowerCase().includes(q) ||
+          String(s.transactionId || '').toLowerCase().includes(q) ||
+          String(s.phone || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderStudentList() {
+      const list = getFilteredStudents();
+      document.getElementById('countBadge').textContent = `${list.length} Student${list.length === 1 ? '' : 's'}`;
+      updateSelectedCounter();
+
+      const box = document.getElementById('studentListBox');
+      if (list.length === 0) {
+        box.innerHTML = `
+          <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
+            <div class="text-sm font-bold text-slate-700">No registrations found yet</div>
+            <p class="text-xs text-slate-500">Once students submit the registration form, they will appear right here automatically.</p>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = list.map(s => {
+        const isActive = activeStudent && activeStudent.registrationId === s.registrationId;
+        const isChecked = checkedIds.has(s.registrationId);
+        return `
+          <div class="p-3.5 rounded-2xl border transition flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 ${
+            isActive ? 'bg-blue-50 border-[#1D4ED8] ring-1 ring-[#1D4ED8]' : 'bg-white border-slate-200 hover:border-blue-300'
+          }">
+            <div class="flex items-start gap-3 min-w-0">
+              <input
+                type="checkbox"
+                ${isChecked ? 'checked' : ''}
+                onchange="toggleCheck('${s.registrationId}')"
+                class="mt-1 w-4 h-4 accent-[#0B2A8F] cursor-pointer shrink-0"
+              />
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-extrabold text-slate-900">${escapeHtml(s.fullName)}</span>
+                  <span class="font-mono-id text-[11px] font-bold text-[#0B2A8F] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">${escapeHtml(s.registrationId)}</span>
+                </div>
+                <div class="text-xs text-slate-600 mt-0.5">
+                  <strong>${escapeHtml(s.collegeName)}</strong> • Age ${escapeHtml(s.age)} (${escapeHtml(s.gender)}) • ${escapeHtml(s.phone)}
+                </div>
+                <div class="text-xs text-[#1D4ED8] font-semibold mt-0.5">
+                  🏅 ${escapeHtml(s.selectedSports)} ${s.teamName && s.teamName !== '-' ? `• Team: ${escapeHtml(s.teamName)}` : ''}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">
+                  TXN: <code class="font-mono-id font-bold text-slate-700">${escapeHtml(s.transactionId)}</code> • Fee: ₹${s.totalFee}
+                  ${s.receiptUrl && s.receiptUrl.startsWith('http') ? ` • <a href="${escapeHtml(s.receiptUrl)}" target="_blank" class="text-[#1D4ED8] underline font-semibold">Receipt ↗</a>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="selectStudentForId('${s.registrationId}')"
+              class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${
+                isActive ? 'bg-emerald-600 text-white' : 'bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white'
+              }"
+            >
+              ${isActive ? '✓ Viewing ID' : '🪪 Generate ID'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCheck(regId) {
+      if (checkedIds.has(regId)) checkedIds.delete(regId);
+      else checkedIds.add(regId);
+      updateSelectedCounter();
+    }
+
+    function toggleSelectAllVisible() {
+      const visible = getFilteredStudents();
+      const allSelected = visible.length > 0 && visible.every(s => checkedIds.has(s.registrationId));
+      visible.forEach(s => {
+        if (allSelected) checkedIds.delete(s.registrationId);
+        else checkedIds.add(s.registrationId);
+      });
+      renderStudentList();
+    }
+
+    function updateSelectedCounter() {
+      document.getElementById('selectedCount').textContent = checkedIds.size;
+      document.getElementById('bulkPrintBtn').disabled = checkedIds.size === 0;
+    }
+
+    async function fetchStudentPhotoImage(student) {
+      const fileId = student.photoFileId;
+      if (!fileId) return null;
+      if (photoCache[fileId]) return photoCache[fileId];
+
+      try {
+        const res = await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?action=photo&fileId=${encodeURIComponent(fileId)}`);
+        const data = await res.json();
+        if (data.ok && data.dataUrl) {
+          const img = await new Promise(resolve => {
+            const im = new Image();
+            im.onload = () => resolve(im);
+            im.onerror = () => resolve(null);
+            im.src = data.dataUrl;
+          });
+          if (img) photoCache[fileId] = img;
+          return img;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function selectStudentForId(regId) {
+      const student = allStudents.find(s => s.registrationId === regId);
+      if (!student) return;
+      activeStudent = student;
+      renderStudentList();
+
+      document.getElementById('previewEmpty').classList.add('hidden');
+      document.getElementById('previewActive').classList.remove('hidden');
+      document.getElementById('previewSubText').textContent = `${student.fullName} (${student.registrationId})`;
+
+      const logo = await loadLogo();
+      // Draw immediately without waiting for Drive photo, then re-draw as soon as photo loads
+      renderIdCardToCanvas(document.getElementById('idCardCanvas'), student, null, logo);
+
+      if (student.photoFileId) {
+        const loader = document.getElementById('photoLoadingBanner');
+        loader.classList.remove('hidden');
+        const photoImg = await fetchStudentPhotoImage(student);
+        loader.classList.add('hidden');
+        if (activeStudent && activeStudent.registrationId === student.registrationId) {
+          renderIdCardToCanvas(document.getElementById('idCardCanvas'), student, photoImg, logo);
+        }
+      }
+    }
+
+    // =========================================================================
+    // CRISP OFFICIAL LIGHT-THEME COLLEGE ID CARD CANVAS (900 x 1400 PNG)
+    // =========================================================================
+    function renderIdCardToCanvas(canvas, s, photoImg, logoImg) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Clean white background
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+
+      // Top royal blue header block
+      const hdrGrad = ctx.createLinearGradient(0, 0, W, 290);
+      hdrGrad.addColorStop(0, '#0B2A8F');
+      hdrGrad.addColorStop(1, '#1D4ED8');
+      ctx.fillStyle = hdrGrad;
+      ctx.fillRect(0, 0, W, 285);
+
+      // Gold accent bar below header
+      ctx.fillStyle = '#D97706';
+      ctx.fillRect(0, 285, W, 12);
+
+      // Lanyard slot
+      drawRoundedRect(ctx, W / 2 - 70, 22, 140, 20, 10);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+
+      // College Logo in crisp white badge on top-left or centered
+      if (logoImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(118, 162, 68, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.clip();
+        ctx.drawImage(logoImg, 54, 98, 128, 128);
+        ctx.restore();
+      }
+
+      // College Name & Location
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 31px Outfit, Inter, sans-serif';
+      wrapText(ctx, 'GOVERNMENT DENTAL COLLEGE & HOSPITAL, CUDDALORE DT', 206, 128, 650, 38, 2);
+
+      ctx.fillStyle = '#FDE68A';
+      ctx.font = '700 20px Inter, sans-serif';
+      ctx.fillText('ANNAMALAI NAGAR, CHIDAMBARAM - 608 002', 206, 208);
+
+      // Event ribbon pill inside header
+      drawRoundedRect(ctx, 206, 226, 520, 38, 19);
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 18px Inter, sans-serif';
+      ctx.fillText('INTER-COLLEGE SPORTS — OFFICIAL ATHLETE ID', 228, 251);
+
+      // Athlete Photo (Centered)
+      const cx = W / 2;
+      const cy = 465;
+      const r = 132;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#0B2A8F';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#F59E0B';
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      if (photoImg) {
+        ctx.drawImage(photoImg, cx - r, cy - r, r * 2, r * 2);
+      } else {
+        ctx.fillStyle = '#EFF6FF';
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        ctx.fillStyle = '#1D4ED8';
+        ctx.textAlign = 'center';
+        ctx.font = '900 76px Outfit, sans-serif';
+        const initials = String(s.fullName || 'A').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+        ctx.fillText(initials, cx, cy + 26);
+      }
+      ctx.restore();
+
+      // Student Name & College
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '900 44px Outfit, Inter, sans-serif';
+      ctx.fillText(String(s.fullName || '').toUpperCase().slice(0, 26), W / 2, 668);
+
+      ctx.fillStyle = '#1D4ED8';
+      ctx.font = '700 25px Inter, sans-serif';
+      wrapTextCenter(ctx, s.collegeName, W / 2, 710, W - 110, 32, 2);
+
+      // Reference ID Badge
+      drawRoundedRect(ctx, 180, 768, W - 360, 56, 14);
+      ctx.fillStyle = '#EFF6FF';
+      ctx.fill();
+      ctx.strokeStyle = '#1D4ED8';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#0B2A8F';
+      ctx.font = '800 28px "JetBrains Mono", monospace';
+      ctx.fillText(s.registrationId, W / 2, 806);
+
+      // Details Box
+      drawRoundedRect(ctx, 56, 850, W - 112, 232, 20);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fill();
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      const rows = [
+        ['EVENTS', s.selectedSports || '-'],
+        ['AGE / GENDER', `${s.age} Years  •  ${s.gender}`],
+        ['PHONE', s.phone || '-'],
+        ['PAYMENT TXN', `${s.transactionId || '-'}  (₹${s.totalFee || 0})`],
+      ];
+      let ry = 900;
+      rows.forEach(([k, v]) => {
+        ctx.fillStyle = '#64748B';
+        ctx.font = '800 17px Inter, sans-serif';
+        ctx.fillText(k, 88, ry);
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 22px Inter, sans-serif';
+        const val = String(v).length > 38 ? String(v).slice(0, 38) + '…' : String(v);
+        ctx.fillText(val, 275, ry);
+        ry += 52;
+      });
+
+      // Bottom QR + Signature Strip
+      drawRoundedRect(ctx, 56, 1104, W - 112, 224, 20);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      const qrData = `${s.registrationId} | ${s.fullName} | ${s.collegeName} | ${s.selectedSports}`;
+      drawQrOnCanvas(ctx, qrData, 178, '#0B2A8F', '#FFFFFF', 84, 1127);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0B2A8F';
+      ctx.font = '800 22px Outfit, sans-serif';
+      ctx.fillText('PARTICIPANT VERIFICATION QR', 292, 1168);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '500 18px Inter, sans-serif';
+      wrapText(ctx, 'Valid only when carried along with original College ID card during tournament matches.', 292, 1202, 520, 26, 2);
+
+      // Authority signature line
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(520, 1286);
+      ctx.lineTo(800, 1286);
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 16px Inter, sans-serif';
+      ctx.fillText('Authorized Signatory (GDCH)', 660, 1310);
+
+      // Bottom Royal Blue Footer Bar
+      ctx.fillStyle = '#0B2A8F';
+      ctx.fillRect(0, H - 46, W, 46);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 17px Inter, sans-serif';
+      ctx.fillText('GOVERNMENT DENTAL COLLEGE & HOSPITAL, CUDDALORE DT  •  SCIENCE • SKILL • SERVICE', W / 2, H - 17);
+
+      // Crisp outer border
+      ctx.strokeStyle = '#0B2A8F';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(3, 3, W - 6, H - 6);
+    }
+
+    function downloadCurrentIdCard() {
+      if (!activeStudent) return;
+      const canvas = document.getElementById('idCardCanvas');
+      const safeName = String(activeStudent.fullName || 'Student').replace(/[^a-z0-9]+/gi, '_');
+      const a = document.createElement('a');
+      a.download = `GDCH_ID_${safeName}_${activeStudent.registrationId}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast(`Downloaded ID Card for ${activeStudent.fullName}`);
+    }
+
+    function printSingleIdCard() {
+      if (!activeStudent) return;
+      const url = document.getElementById('idCardCanvas').toDataURL('image/png');
+      const sheet = document.getElementById('printSheet');
+      sheet.innerHTML = `<img src="${url}" />`;
+      sheet.classList.remove('hidden');
+      setTimeout(() => {
+        window.print();
+        sheet.classList.add('hidden');
+      }, 150);
+    }
+
+    async function printSelectedIds() {
+      const selected = allStudents.filter(s => checkedIds.has(s.registrationId));
+      if (selected.length === 0) return;
+
+      const btn = document.getElementById('bulkPrintBtn');
+      btn.disabled = true;
+      showToast(`Preparing ${selected.length} ID card(s) with photos...`);
+
+      const logo = await loadLogo();
+      const offscreen = document.createElement('canvas');
+      offscreen.width = 900;
+      offscreen.height = 1400;
+
+      const imgs = [];
+      for (const st of selected) {
+        const photoImg = await fetchStudentPhotoImage(st);
+        renderIdCardToCanvas(offscreen, st, photoImg, logo);
+        imgs.push(`<img src="${offscreen.toDataURL('image/png')}" />`);
+      }
+
+      const sheet = document.getElementById('printSheet');
+      sheet.innerHTML = imgs.join('');
+      sheet.classList.remove('hidden');
+      btn.disabled = false;
+
+      setTimeout(() => {
+        window.print();
+        sheet.classList.add('hidden');
+      }, 200);
+    }
+
+    // =========================================================================
+    // CANVAS HELPERS
+    // =========================================================================
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, x, y, maxW, lineH, maxLines) {
+      const words = String(text || '').split(/\s+/);
+      let line = '';
+      let count = 0;
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          count++;
+          if (count >= maxLines) {
+            ctx.fillText(line + '…', x, y);
+            return;
+          }
+          ctx.fillText(line, x, y);
+          line = w;
+          y += lineH;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, x, y);
+    }
+
+    function wrapTextCenter(ctx, text, cx, y, maxW, lineH, maxLines) {
+      ctx.textAlign = 'center';
+      wrapText(ctx, text, cx, y, maxW, lineH, maxLines);
+    }
+
+    function drawQrOnCanvas(ctx, text, size, dark, light, ox, oy) {
+      ctx.save();
+      ctx.fillStyle = light;
+      ctx.fillRect(ox, oy, size, size);
+      if (typeof qrcode === 'function') {
+        try {
+          const qr = qrcode(0, 'M');
+          qr.addData(text);
+          qr.make();
+          const n = qr.getModuleCount();
+          const quiet = 2;
+          const tile = size / (n + quiet * 2);
+          ctx.fillStyle = dark;
+          for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+              if (qr.isDark(r, c)) {
+                ctx.fillRect(ox + (c + quiet) * tile, oy + (r + quiet) * tile, Math.ceil(tile), Math.ceil(tile));
+              }
+            }
+          }
+          ctx.restore();
+          return;
+        } catch (_) {}
+      }
+      ctx.restore();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    loadLogo();
+    fetchRegistrations();
+  </script>
+</body>
+</html>
