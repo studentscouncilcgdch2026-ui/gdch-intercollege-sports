@@ -116,10 +116,10 @@ function doPost(e) {
     const selectedSports = Array.isArray(data.selectedSports) ? data.selectedSports : [];
     const totalFee = Number(data.totalFee || 0);
 
-    if (!fullName || !age || !gender || !email || !phone || !collegeName || !transactionId || selectedSports.length === 0) {
+    if (!fullName || !age || !gender || !email || !phone || !collegeName || !transactionId || selectedSports.length === 0 || !data.photoDataUrl || !data.receiptDataUrl) {
       return jsonResponse({
         ok: false,
-        error: 'Please fill all required fields (Name, Year/Designation, Age, Gender, Email, Phone, College, Sport, and Transaction ID).',
+        error: 'Please fill all required fields including Participant Photo and Payment Screenshot.',
       });
     }
 
