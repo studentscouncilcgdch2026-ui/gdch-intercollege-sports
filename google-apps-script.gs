@@ -1,28 +1,24 @@
 /**
  * Government Dental College & Hospital, Cuddalore Dt
- * Inter-College Sports Registration — Google Sheets + Google Drive Receiver
+ * THIRAN'27 Inter-College Sports Registration — Google Sheets + Google Drive Receiver
  *
- * HOW TO DEPLOY (2 Minutes):
- * 1. Create a new Google Sheet in your College Gmail (e.g. "GDCH Inter-College Sports 2026 Registrations").
- * 2. Click Extensions -> Apps Script.
- * 3. Delete any existing code and paste this entire file, then click Save.
- * 4. Click Deploy -> New deployment -> Select type: "Web app".
- *    - Description: GDCH Sports Registration
- *    - Execute as: Me (your college Gmail)
- *    - Who has access: Anyone
- * 5. Click Deploy -> Authorize access -> Copy the Web App URL (ends with /exec).
- * 6. Paste that Web App URL into index.html (GOOGLE_SHEET_WEBAPP_URL).
+ * HOW TO UPDATE EXISTING DEPLOYMENT (20 Seconds — Keeps Exact Same URL!):
+ * 1. Replace all code in Extensions -> Apps Script with this file and press Ctrl+S.
+ * 2. Click Deploy -> Manage deployments -> Edit (pencil icon).
+ * 3. Change Version to "New version" (keep Execute as: Me, Who has access: Anyone).
+ * 4. Click Deploy.
  */
 
 const SHEET_NAME = 'Registrations';
-const ROOT_FOLDER_NAME = 'GDCH Inter-College Sports 2026';
+const ROOT_FOLDER_NAME = 'GDCH THIRAN 27 Sports Registrations';
 const PHOTOS_FOLDER_NAME = 'Participant_Photos';
 const RECEIPTS_FOLDER_NAME = 'Payment_Receipts';
 
 const HEADERS = [
-  'Registration No',
+  'Registration ID',
   'Submitted At',
   'Full Name',
+  'Designation / Year',
   'Age',
   'Gender',
   'Email',
@@ -42,7 +38,7 @@ function doGet(e) {
     const params = (e && e.parameter) ? e.parameter : {};
     const action = String(params.action || '').toLowerCase();
 
-    // 1. Fetch all registrations from the Google Sheet (used by the Staff ID Card Generator page)
+    // 1. Fetch all registrations from Google Sheet (used by Staff ID Card Generator & App Sync)
     if (action === 'list') {
       const sheet = getOrCreateSheet_();
       const lastRow = sheet.getLastRow();
@@ -52,32 +48,33 @@ function doGet(e) {
         for (let i = 0; i < values.length; i++) {
           const r = values[i];
           if (!r[0]) continue;
-          const photoUrl = String(r[12] || '');
+          const photoUrl = String(r[13] || '');
           rows.push({
             rowNumber: i + 2,
             registrationId: String(r[0] || ''),
             submittedAt: String(r[1] || ''),
             fullName: String(r[2] || ''),
-            age: r[3],
-            gender: String(r[4] || ''),
-            email: String(r[5] || ''),
-            phone: String(r[6] || '').replace(/^'/, ''),
-            collegeName: String(r[7] || ''),
-            selectedSports: String(r[8] || ''),
-            teamName: String(r[9] || ''),
-            totalFee: Number(r[10] || 0),
-            transactionId: String(r[11] || ''),
+            designation: String(r[3] || ''),
+            age: r[4],
+            gender: String(r[5] || ''),
+            email: String(r[6] || ''),
+            phone: String(r[7] || '').replace(/^'/, ''),
+            collegeName: String(r[8] || ''),
+            selectedSports: String(r[9] || ''),
+            teamName: String(r[10] || ''),
+            totalFee: Number(r[11] || 0),
+            transactionId: String(r[12] || ''),
             photoUrl: photoUrl,
             photoFileId: extractDriveFileId_(photoUrl),
-            receiptUrl: String(r[13] || ''),
-            status: String(r[14] || 'PENDING VERIFICATION'),
+            receiptUrl: String(r[14] || ''),
+            status: String(r[15] || 'PENDING VERIFICATION'),
           });
         }
       }
       return jsonResponse({ ok: true, count: rows.length, registrations: rows });
     }
 
-    // 2. Fetch a participant's Drive photo as base64 Data URL (for crisp PNG ID Card export without CORS issues)
+    // 2. Fetch participant Drive photo as base64 Data URL (for crisp PNG ID Card export without CORS issues)
     if (action === 'photo' && params.fileId) {
       const file = DriveApp.getFileById(String(params.fileId).trim());
       const blob = file.getBlob();
@@ -92,17 +89,11 @@ function doGet(e) {
 
     return jsonResponse({
       ok: true,
-      message: 'GDCH Inter-College Sports Registration Receiver is active.',
+      message: "GDCH THIRAN'27 Sports Registration Receiver is active.",
     });
   } catch (err) {
     return jsonResponse({ ok: false, error: 'Error: ' + err.message });
   }
-}
-
-function extractDriveFileId_(url) {
-  if (!url) return '';
-  const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  return m ? m[1] : '';
 }
 
 function doPost(e) {
@@ -114,12 +105,12 @@ function doPost(e) {
     const data = JSON.parse(raw);
 
     const fullName = String(data.fullName || '').trim();
+    const designation = String(data.designation || 'Participant').trim();
     const age = Number(data.age || 0);
     const gender = String(data.gender || '').trim();
     const email = String(data.email || '').trim().toLowerCase();
     const phone = String(data.phone || '').trim();
     const collegeName = String(data.collegeName || '').trim();
-    const collegeCode = String(data.collegeCode || '01').replace(/\D/g, '').padStart(2, '0');
     const teamName = String(data.teamName || '').trim();
     const transactionId = String(data.transactionId || '').trim().toUpperCase();
     const selectedSports = Array.isArray(data.selectedSports) ? data.selectedSports : [];
@@ -128,26 +119,26 @@ function doPost(e) {
     if (!fullName || !age || !gender || !email || !phone || !collegeName || !transactionId || selectedSports.length === 0) {
       return jsonResponse({
         ok: false,
-        error: 'Please fill all required fields (Name, Age, Gender, Email, Phone, College, Sport, and Transaction ID).',
+        error: 'Please fill all required fields (Name, Year/Designation, Age, Gender, Email, Phone, College, Sport, and Transaction ID).',
       });
     }
 
     const sheet = getOrCreateSheet_();
 
-    // Prevent duplicate Transaction IDs & compute next sequential student number for this college (THIRAN 01-001, 01-002...)
+    // Prevent duplicate Transaction IDs & compute next sequential ID: THIRAN-2027-001, 002, 003...
     const lastRow = sheet.getLastRow();
-    const idPrefix = 'THIRAN ' + collegeCode + '-';
-    let maxCollegeSeq = 0;
+    const idPrefix = 'THIRAN-2027-';
+    let maxSeq = 0;
 
     if (lastRow >= 2) {
       const existingIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-      const txnValues = sheet.getRange(2, 12, lastRow - 1, 1).getValues();
+      const txnValues = sheet.getRange(2, 13, lastRow - 1, 1).getValues();
       for (let i = 0; i < existingIds.length; i++) {
         const regNo = String(existingIds[i][0] || '').trim().toUpperCase();
         if (regNo.indexOf(idPrefix) === 0) {
           const numPart = parseInt(regNo.substring(idPrefix.length), 10);
-          if (!isNaN(numPart) && numPart > maxCollegeSeq) {
-            maxCollegeSeq = numPart;
+          if (!isNaN(numPart) && numPart > maxSeq) {
+            maxSeq = numPart;
           }
         }
         if (String(txnValues[i][0] || '').trim().toUpperCase() === transactionId) {
@@ -159,27 +150,26 @@ function doPost(e) {
       }
     }
 
-    const nextSeq = String(maxCollegeSeq + 1).padStart(3, '0');
-    const registrationId = idPrefix + nextSeq; // e.g. THIRAN 01-001
+    const nextSeq = String(maxSeq + 1).padStart(3, '0');
+    const registrationId = idPrefix + nextSeq; // THIRAN-2027-001, THIRAN-2027-002...
 
     const rootFolder = getOrCreateFolder_(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
     const photosFolder = getOrCreateFolder_(rootFolder, PHOTOS_FOLDER_NAME);
     const receiptsFolder = getOrCreateFolder_(rootFolder, RECEIPTS_FOLDER_NAME);
 
-    const safeRegId = registrationId.replace(/\s+/g, '_');
     const safeName = fullName.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 35);
     const safeCollege = collegeName.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 25);
 
     const photoLink = saveDataUrlToDrive_(
       data.photoDataUrl,
       photosFolder,
-      safeRegId + '_' + safeName + '_' + safeCollege
+      registrationId + '_' + safeName + '_' + safeCollege
     );
 
     const receiptLink = saveDataUrlToDrive_(
       data.receiptDataUrl,
       receiptsFolder,
-      safeRegId + '_TXN_' + transactionId.replace(/[^a-zA-Z0-9]+/g, '_')
+      registrationId + '_TXN_' + transactionId.replace(/[^a-zA-Z0-9]+/g, '_')
     );
 
     const sportsList = selectedSports.map(function (s) {
@@ -192,6 +182,7 @@ function doPost(e) {
       registrationId,
       timestamp,
       fullName,
+      designation,
       age,
       gender,
       email,
@@ -239,6 +230,12 @@ function getOrCreateSheet_() {
   return sheet;
 }
 
+function extractDriveFileId_(url) {
+  if (!url) return '';
+  const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : '';
+}
+
 function getOrCreateFolder_(parent, name) {
   const it = parent.getFoldersByName(name);
   return it.hasNext() ? it.next() : parent.createFolder(name);
@@ -265,4 +262,3 @@ function jsonResponse(obj) {
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
-

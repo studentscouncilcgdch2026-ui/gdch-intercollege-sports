@@ -85,7 +85,7 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="previewSampleIdFormat()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition shadow-sm">
-          👁 Preview ID Format (THIRAN 01-001)
+          👁 Preview ID Format (THIRAN-2027-001)
         </button>
         <button onclick="fetchRegistrations()" class="px-4 py-2.5 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold transition shadow-sm">
           ↻ Refresh from Google Sheet
@@ -150,7 +150,7 @@
           </div>
 
           <div class="flex justify-center bg-slate-100 rounded-2xl p-4 border border-slate-200">
-            <canvas id="idCardCanvas" width="900" height="1400" class="w-full max-w-[320px] h-auto rounded-2xl shadow-xl bg-white"></canvas>
+            <canvas id="idCardCanvas" width="1024" height="1536" class="w-full max-w-[330px] h-auto rounded-2xl shadow-xl bg-[#08090B]"></canvas>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -178,7 +178,7 @@
     let activeStudent = null;
     const checkedIds = new Set();
     const photoCache = {}; // fileId -> Image object
-    let logoImgObj = null;
+    let templateImgObj = null;
 
     function showToast(msg, isError = false) {
       const t = document.getElementById('toast');
@@ -190,13 +190,13 @@
       setTimeout(() => t.classList.add('hidden'), 3500);
     }
 
-    function loadLogo() {
+    function loadMasterTemplate() {
       return new Promise(resolve => {
-        if (logoImgObj) return resolve(logoImgObj);
+        if (templateImgObj) return resolve(templateImgObj);
         const img = new Image();
-        img.onload = () => { logoImgObj = img; resolve(img); };
+        img.onload = () => { templateImgObj = img; resolve(img); };
         img.onerror = () => resolve(null);
-        img.src = './college-logo.jpg';
+        img.src = './assets/thiran-27-id-template.png';
       });
     }
 
@@ -291,7 +291,7 @@
                   <span class="font-mono-id text-[11px] font-bold text-[#0B2A8F] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">${escapeHtml(s.registrationId)}</span>
                 </div>
                 <div class="text-xs text-slate-600 mt-0.5">
-                  <strong>${escapeHtml(s.collegeName)}</strong> • Age ${escapeHtml(s.age)} (${escapeHtml(s.gender)}) • ${escapeHtml(s.phone)}
+                  <strong>${escapeHtml(s.collegeName)}</strong>${s.designation ? ` • ${escapeHtml(s.designation)}` : ''} • Age ${escapeHtml(s.age)} (${escapeHtml(s.gender)}) • ${escapeHtml(s.phone)}
                 </div>
                 <div class="text-xs text-[#1D4ED8] font-semibold mt-0.5">
                   🏅 ${escapeHtml(s.selectedSports)} ${s.teamName && s.teamName !== '-' ? `• Team: ${escapeHtml(s.teamName)}` : ''}
@@ -370,9 +370,8 @@
       document.getElementById('previewActive').classList.remove('hidden');
       document.getElementById('previewSubText').textContent = `${student.fullName} (${student.registrationId})`;
 
-      const logo = await loadLogo();
-      // Draw immediately without waiting for Drive photo, then re-draw as soon as photo loads
-      renderIdCardToCanvas(document.getElementById('idCardCanvas'), student, null, logo);
+      const tpl = await loadMasterTemplate();
+      renderIdCardToCanvas(document.getElementById('idCardCanvas'), student, null, tpl);
 
       if (student.photoFileId) {
         const loader = document.getElementById('photoLoadingBanner');
@@ -380,194 +379,91 @@
         const photoImg = await fetchStudentPhotoImage(student);
         loader.classList.add('hidden');
         if (activeStudent && activeStudent.registrationId === student.registrationId) {
-          renderIdCardToCanvas(document.getElementById('idCardCanvas'), student, photoImg, logo);
+          renderIdCardToCanvas(document.getElementById('idCardCanvas'), student, photoImg, tpl);
         }
       }
     }
 
     // =========================================================================
-    // CRISP OFFICIAL LIGHT-THEME COLLEGE ID CARD CANVAS (900 x 1400 PNG)
+    // OFFICIAL THIRAN'27 MASTER TEMPLATE ID CARD RENDERER (1024 x 1536 PNG)
     // =========================================================================
-    function renderIdCardToCanvas(canvas, s, photoImg, logoImg) {
+    function renderIdCardToCanvas(canvas, s, photoImg, tplImg) {
       const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
+      const W = canvas.width;   // 1024
+      const H = canvas.height;  // 1536
 
-      // Clean white background
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = '#08090B';
       ctx.fillRect(0, 0, W, H);
 
-      // Top royal blue header block
-      const hdrGrad = ctx.createLinearGradient(0, 0, W, 290);
-      hdrGrad.addColorStop(0, '#0B2A8F');
-      hdrGrad.addColorStop(1, '#1D4ED8');
-      ctx.fillStyle = hdrGrad;
-      ctx.fillRect(0, 0, W, 285);
-
-      // Gold accent bar below header
-      ctx.fillStyle = '#D97706';
-      ctx.fillRect(0, 285, W, 12);
-
-      // Lanyard slot
-      drawRoundedRect(ctx, W / 2 - 70, 22, 140, 20, 10);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fill();
-
-      // College Logo in crisp white badge on top-left or centered
-      if (logoImg) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(118, 162, 68, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fill();
-        ctx.clip();
-        ctx.drawImage(logoImg, 54, 98, 128, 128);
-        ctx.restore();
+      if (tplImg) {
+        ctx.drawImage(tplImg, 0, 0, W, H);
       }
 
-      // College Name & Location
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 31px Outfit, Inter, sans-serif';
-      wrapText(ctx, 'GOVERNMENT DENTAL COLLEGE & HOSPITAL, CUDDALORE DT', 206, 128, 650, 38, 2);
-
-      ctx.fillStyle = '#FDE68A';
-      ctx.font = '700 20px Inter, sans-serif';
-      ctx.fillText('ANNAMALAI NAGAR, CHIDAMBARAM - 608 002', 206, 208);
-
-      // Event ribbon pill inside header
-      drawRoundedRect(ctx, 206, 226, 480, 38, 19);
-      ctx.fillStyle = 'rgba(255,255,255,0.18)';
-      ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '800 18px Inter, sans-serif';
-      ctx.fillText('THIRAN — INTER-COLLEGE SPORTS ID CARD', 228, 251);
-
-      // Athlete Photo (Centered)
-      const cx = W / 2;
-      const cy = 465;
-      const r = 132;
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, r + 9, 0, Math.PI * 2);
-      ctx.fillStyle = '#0B2A8F';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
-      ctx.fillStyle = '#F59E0B';
-      ctx.fill();
-
+      // 1. Student Photo inside gold rounded frame (x:350, y:491, w:323, h:376, r:22)
+      const px = 350, py = 491, pw = 323, ph = 376, pr = 22;
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.closePath();
+      drawRoundedRect(ctx, px, py, pw, ph, pr);
       ctx.clip();
       if (photoImg) {
-        ctx.drawImage(photoImg, cx - r, cy - r, r * 2, r * 2);
+        const scale = Math.max(pw / photoImg.width, ph / photoImg.height);
+        const dw = photoImg.width * scale;
+        const dh = photoImg.height * scale;
+        ctx.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) * 0.25, dw, dh);
       } else {
-        ctx.fillStyle = '#EFF6FF';
-        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-        ctx.fillStyle = '#1D4ED8';
+        ctx.fillStyle = '#F1F5F9';
+        ctx.fillRect(px, py, pw, ph);
+        ctx.fillStyle = '#94A3B8';
         ctx.textAlign = 'center';
-        ctx.font = '900 76px Outfit, sans-serif';
-        const initials = String(s.fullName || 'A').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-        ctx.fillText(initials, cx, cy + 26);
+        ctx.textBaseline = 'middle';
+        ctx.font = '800 24px Inter, sans-serif';
+        ctx.fillText('STUDENT PHOTO', px + pw / 2, py + ph / 2);
       }
       ctx.restore();
 
-      // Student Name & College
+      // 2. Student Name on Metallic Silver Ribbon
+      const nameStr = String(s.fullName || '').toUpperCase().trim();
+      let nameSize = 54;
+      ctx.font = `900 ${nameSize}px Outfit, Inter, sans-serif`;
+      while (ctx.measureText(nameStr).width > 610 && nameSize > 30) {
+        nameSize -= 2;
+        ctx.font = `900 ${nameSize}px Outfit, Inter, sans-serif`;
+      }
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.fillStyle = '#0F172A';
-      ctx.font = '900 44px Outfit, Inter, sans-serif';
-      ctx.fillText(String(s.fullName || '').toUpperCase().slice(0, 26), W / 2, 668);
+      ctx.fillText(nameStr, 512, 938);
 
-      ctx.fillStyle = '#1D4ED8';
-      ctx.font = '700 25px Inter, sans-serif';
-      wrapTextCenter(ctx, s.collegeName, W / 2, 710, W - 110, 32, 2);
-
-      // Reference ID Badge (THIRAN 01-001)
-      drawRoundedRect(ctx, 195, 768, W - 390, 60, 14);
-      ctx.fillStyle = '#EFF6FF';
-      ctx.fill();
-      ctx.strokeStyle = '#0B2A8F';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.fillStyle = '#0B2A8F';
-      ctx.font = '800 34px "JetBrains Mono", monospace';
-      ctx.fillText(s.registrationId, W / 2, 809);
-
-      // Details Box
-      drawRoundedRect(ctx, 56, 850, W - 112, 232, 20);
+      // 3. Designation / Year & College Name below PARTICIPANT bar
+      const desig = String(s.designation || 'PARTICIPANT').toUpperCase();
+      const shortCol = String(s.collegeName || '')
+        .replace(/Government Dental College & Hospital, Cuddalore Dt/i, 'GDCH CUDDALORE')
+        .toUpperCase();
+      const subLine = `${desig}  •  ${shortCol}`;
+      let subSize = 27;
+      ctx.font = `800 ${subSize}px Inter, sans-serif`;
+      while (ctx.measureText(subLine).width > 820 && subSize > 18) {
+        subSize -= 1;
+        ctx.font = `800 ${subSize}px Inter, sans-serif`;
+      }
       ctx.fillStyle = '#F8FAFC';
-      ctx.fill();
-      ctx.strokeStyle = '#CBD5E1';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      ctx.fillText(subLine, 512, 1084);
 
+      // 4. Registration ID (THIRAN-2027-001)
       ctx.textAlign = 'left';
-      const rows = [
-        ['EVENTS', s.selectedSports || '-'],
-        ['AGE / GENDER', `${s.age} Years  •  ${s.gender}`],
-        ['PHONE', s.phone || '-'],
-        ['PAYMENT TXN', `${s.transactionId || '-'}  (₹${s.totalFee || 0})`],
-      ];
-      let ry = 900;
-      rows.forEach(([k, v]) => {
-        ctx.fillStyle = '#64748B';
-        ctx.font = '800 17px Inter, sans-serif';
-        ctx.fillText(k, 88, ry);
-        ctx.fillStyle = '#0F172A';
-        ctx.font = '700 22px Inter, sans-serif';
-        const val = String(v).length > 38 ? String(v).slice(0, 38) + '…' : String(v);
-        ctx.fillText(val, 275, ry);
-        ry += 52;
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 50px Outfit, "JetBrains Mono", sans-serif';
+      ctx.fillText(String(s.registrationId || 'THIRAN-2027-001'), 94, 1211);
+
+      // 5. Real Scannable Attendance QR Code inside the gold white box
+      const qrPayload = JSON.stringify({
+        regId: s.registrationId,
+        name: s.fullName,
+        designation: s.designation || 'Participant',
+        college: s.collegeName,
+        event: 'THIRAN-2027',
       });
-
-      // Bottom QR + Signature Strip
-      drawRoundedRect(ctx, 56, 1104, W - 112, 224, 20);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fill();
-      ctx.strokeStyle = '#CBD5E1';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      const qrData = `${s.registrationId} | ${s.fullName} | ${s.collegeName} | ${s.selectedSports}`;
-      drawQrOnCanvas(ctx, qrData, 178, '#0B2A8F', '#FFFFFF', 84, 1127);
-
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#0B2A8F';
-      ctx.font = '800 22px Outfit, sans-serif';
-      ctx.fillText('PARTICIPANT VERIFICATION QR', 292, 1168);
-
-      ctx.fillStyle = '#475569';
-      ctx.font = '500 18px Inter, sans-serif';
-      wrapText(ctx, 'Valid only when carried along with original College ID card during tournament matches.', 292, 1202, 520, 26, 2);
-
-      // Authority signature line
-      ctx.strokeStyle = '#94A3B8';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(520, 1286);
-      ctx.lineTo(800, 1286);
-      ctx.stroke();
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#334155';
-      ctx.font = '700 16px Inter, sans-serif';
-      ctx.fillText('Authorized Signatory (GDCH)', 660, 1310);
-
-      // Bottom Royal Blue Footer Bar
-      ctx.fillStyle = '#0B2A8F';
-      ctx.fillRect(0, H - 46, W, 46);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 17px Inter, sans-serif';
-      ctx.fillText('GOVERNMENT DENTAL COLLEGE & HOSPITAL, CUDDALORE DT  •  SCIENCE • SKILL • SERVICE', W / 2, H - 17);
-
-      // Crisp outer border
-      ctx.strokeStyle = '#0B2A8F';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(3, 3, W - 6, H - 6);
+      drawQrOnCanvas(ctx, qrPayload, 204, '#0A0E18', '#FFFFFF', 726, 1121);
     }
 
     function downloadCurrentIdCard() {
@@ -601,15 +497,15 @@
       btn.disabled = true;
       showToast(`Preparing ${selected.length} ID card(s) with photos...`);
 
-      const logo = await loadLogo();
+      const tpl = await loadMasterTemplate();
       const offscreen = document.createElement('canvas');
-      offscreen.width = 900;
-      offscreen.height = 1400;
+      offscreen.width = 1024;
+      offscreen.height = 1536;
 
       const imgs = [];
       for (const st of selected) {
         const photoImg = await fetchStudentPhotoImage(st);
-        renderIdCardToCanvas(offscreen, st, photoImg, logo);
+        renderIdCardToCanvas(offscreen, st, photoImg, tpl);
         imgs.push(`<img src="${offscreen.toDataURL('image/png')}" />`);
       }
 
@@ -705,8 +601,9 @@
 
     async function previewSampleIdFormat() {
       const sample = {
-        registrationId: 'THIRAN 01-001',
-        fullName: 'SAMPLE STUDENT NAME',
+        registrationId: 'THIRAN-2027-001',
+        fullName: 'AARAV SHARMA',
+        designation: '2nd Year BDS',
         collegeName: 'Government Dental College & Hospital, Cuddalore Dt',
         age: 20,
         gender: 'Male',
@@ -718,14 +615,13 @@
       activeStudent = sample;
       document.getElementById('previewEmpty').classList.add('hidden');
       document.getElementById('previewActive').classList.remove('hidden');
-      document.getElementById('previewSubText').textContent = 'Sample Format Preview (THIRAN 01-001)';
-      const logo = await loadLogo();
-      renderIdCardToCanvas(document.getElementById('idCardCanvas'), sample, null, logo);
+      document.getElementById('previewSubText').textContent = 'Sample Format Preview (THIRAN-2027-001)';
+      const tpl = await loadMasterTemplate();
+      renderIdCardToCanvas(document.getElementById('idCardCanvas'), sample, null, tpl);
     }
 
-    loadLogo();
+    loadMasterTemplate();
     fetchRegistrations();
-    // Show sample ID card format immediately on load if sheet has 0 students yet
     setTimeout(() => {
       if (!activeStudent && allStudents.length === 0) previewSampleIdFormat();
     }, 900);
