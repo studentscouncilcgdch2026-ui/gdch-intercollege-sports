@@ -105,7 +105,7 @@ function doGet(e) {
       });
     }
 
-    // 3. Quick Transaction ID duplicate pre-check endpoint (optional live check before submit)
+    // 3. Quick Transaction ID duplicate pre-check endpoint
     if (action === 'check_txn' && params.txn) {
       const cleanTxn = normalizeTxn_(params.txn);
       const sheet = getOrCreateSheet_();
