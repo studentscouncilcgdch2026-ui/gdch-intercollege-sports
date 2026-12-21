@@ -436,35 +436,35 @@
     // Mandatory Minimum Entry Fee (applies to ALL attendees, including Entry Pass Only!)
     const BASE_ENTRY_FEE = 200;
 
-    // Participating Colleges List (Grouped by Medical, Dental, Siddha, BNYS & Physiotherapy)
+    // Participating Colleges List (Dental kept as-is; all other categories sorted A-Z)
     const COLLEGE_LIST = [
-      // Dental Colleges
+      // Dental Colleges (kept in exact order)
       { code: '01', group: 'DENTAL COLLEGES', name: 'Government Dental College & Hospital, Cuddalore' },
       { code: '02', group: 'DENTAL COLLEGES', name: 'Government Dental College, Pudukottai' },
 
-      // Medical Colleges
+      // Medical Colleges (A-Z)
       { code: '03', group: 'MEDICAL COLLEGES', name: 'Government Medical College, Cuddalore' },
       { code: '04', group: 'MEDICAL COLLEGES', name: 'Government Medical College, Nagapattinam' },
-      { code: '05', group: 'MEDICAL COLLEGES', name: 'Thanjavur Medical College' },
-      { code: '06', group: 'MEDICAL COLLEGES', name: 'Government Medical College, Pudukottai' },
+      { code: '05', group: 'MEDICAL COLLEGES', name: 'Government Medical College, Pudukottai' },
+      { code: '06', group: 'MEDICAL COLLEGES', name: 'Thanjavur Medical College' },
       { code: '07', group: 'MEDICAL COLLEGES', name: 'Thiruvarur Medical College' },
 
-      // Siddha Colleges
+      // Siddha Colleges (A-Z)
       { code: '08', group: 'SIDDHA COLLEGES', name: 'Annai Medical College of Siddha and Research Centre, Kovilcheri, Kumbakonam, Thanjavur District' },
       { code: '09', group: 'SIDDHA COLLEGES', name: 'Sir Issac Newton Naturopathy and Yoga Medical College, Pappakovil, Nagapattinam (Siddha)' },
 
-      // BNYS Colleges
-      { code: '10', group: 'BNYS COLLEGES', name: 'E.G.S. Pillay Naturopathy and Yoga Medical College, Nagore' },
-      { code: '11', group: 'BNYS COLLEGES', name: 'Sir Issac Newton Naturopathy and Yoga Medical College, Pappakovil, Nagapattinam (BNYS)' },
+      // BNYS Colleges (A-Z)
+      { code: '10', group: 'BNYS COLLEGES', name: 'Annai College of Naturopathy and Yoga Science, Kumbakonam, Thanjavur District' },
+      { code: '11', group: 'BNYS COLLEGES', name: 'E.G.S. Pillay Naturopathy and Yoga Medical College, Nagore' },
       { code: '12', group: 'BNYS COLLEGES', name: 'Mother Terasa Naturopathy and Yoga Medical College, Illupur, Pudukottai' },
-      { code: '13', group: 'BNYS COLLEGES', name: 'Annai College of Naturopathy and Yoga Science, Kumbakonam, Thanjavur District' },
+      { code: '13', group: 'BNYS COLLEGES', name: 'Sir Issac Newton Naturopathy and Yoga Medical College, Pappakovil, Nagapattinam (BNYS)' },
 
-      // Physiotherapy Colleges
-      { code: '14', group: 'PHYSIOTHERAPY COLLEGES', name: 'Government Medical College, Cuddalore (Physiotherapy)' },
-      { code: '15', group: 'PHYSIOTHERAPY COLLEGES', name: 'Sir Isaac Newton College of Physiotherapy, Pappakovil, Nagapattinam' },
-      { code: '16', group: 'PHYSIOTHERAPY COLLEGES', name: 'Mother Terasa College of Physiotherapy, Pudukottai' },
-      { code: '17', group: 'PHYSIOTHERAPY COLLEGES', name: 'Annai College of Physiotherapy, Thanjavur' },
-      { code: '18', group: 'PHYSIOTHERAPY COLLEGES', name: 'Mannai Narayanaswamy Paramedical College, Thanjavur' },
+      // Physiotherapy Colleges (A-Z)
+      { code: '14', group: 'PHYSIOTHERAPY COLLEGES', name: 'Annai College of Physiotherapy, Thanjavur' },
+      { code: '15', group: 'PHYSIOTHERAPY COLLEGES', name: 'Government Medical College, Cuddalore (Physiotherapy)' },
+      { code: '16', group: 'PHYSIOTHERAPY COLLEGES', name: 'Mannai Narayanaswamy Paramedical College, Thanjavur' },
+      { code: '17', group: 'PHYSIOTHERAPY COLLEGES', name: 'Mother Terasa College of Physiotherapy, Pudukottai' },
+      { code: '18', group: 'PHYSIOTHERAPY COLLEGES', name: 'Sir Isaac Newton College of Physiotherapy, Pappakovil, Nagapattinam' },
     ];
 
     // Placeholder Sports Events & Fees (update once confirmed by staff)
