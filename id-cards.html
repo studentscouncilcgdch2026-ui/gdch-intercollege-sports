@@ -437,12 +437,12 @@
       // 3. Designation / Year & College Name below PARTICIPANT bar
       const desig = String(s.designation || 'PARTICIPANT').toUpperCase();
       const shortCol = String(s.collegeName || '')
-        .replace(/Government Dental College & Hospital, Cuddalore Dt/i, 'GDCH CUDDALORE')
+        .replace(/Government Dental College & Hospital, Cuddalore( Dt)?/i, 'GDCH CUDDALORE')
         .toUpperCase();
       const subLine = `${desig}  •  ${shortCol}`;
       let subSize = 27;
       ctx.font = `800 ${subSize}px Inter, sans-serif`;
-      while (ctx.measureText(subLine).width > 820 && subSize > 18) {
+      while (ctx.measureText(subLine).width > 860 && subSize > 15) {
         subSize -= 1;
         ctx.font = `800 ${subSize}px Inter, sans-serif`;
       }

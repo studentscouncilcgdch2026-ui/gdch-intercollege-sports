@@ -188,10 +188,10 @@
               <label class="block text-xs font-bold text-slate-700 mb-1.5">Designation / Year of Study <span class="text-red-600">*</span></label>
               <select id="regDesignation" required class="field-input">
                 <option value="">-- Select Year / Designation --</option>
-                <option value="1st Year BDS">1st Year</option>
-                <option value="2nd Year BDS">2nd Year</option>
-                <option value="3rd Year BDS">3rd Year</option>
-                <option value="Final Year BDS">Final Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="Final Year">Final Year</option>
                 <option value="Intern / CRRI">Intern / CRRI</option>
                 <option value="PG Delegate">PG Delegate</option>
                 <option value="Delegate">Delegate</option>
@@ -436,9 +436,35 @@
     // Mandatory Minimum Entry Fee (applies to ALL attendees, including Entry Pass Only!)
     const BASE_ENTRY_FEE = 200;
 
-    // Participating Colleges List (add 02, 03, 04... here once confirmed)
+    // Participating Colleges List (Grouped by Medical, Dental, Siddha, BNYS & Physiotherapy)
     const COLLEGE_LIST = [
-      { code: '01', name: 'Government Dental College & Hospital, Cuddalore Dt' },
+      // Dental Colleges
+      { code: '01', group: 'DENTAL COLLEGES', name: 'Government Dental College & Hospital, Cuddalore' },
+      { code: '02', group: 'DENTAL COLLEGES', name: 'Government Dental College, Pudukottai' },
+
+      // Medical Colleges
+      { code: '03', group: 'MEDICAL COLLEGES', name: 'Government Medical College, Cuddalore' },
+      { code: '04', group: 'MEDICAL COLLEGES', name: 'Government Medical College, Nagapattinam' },
+      { code: '05', group: 'MEDICAL COLLEGES', name: 'Thanjavur Medical College' },
+      { code: '06', group: 'MEDICAL COLLEGES', name: 'Government Medical College, Pudukottai' },
+      { code: '07', group: 'MEDICAL COLLEGES', name: 'Thiruvarur Medical College' },
+
+      // Siddha Colleges
+      { code: '08', group: 'SIDDHA COLLEGES', name: 'Annai Medical College of Siddha and Research Centre, Kovilcheri, Kumbakonam, Thanjavur District' },
+      { code: '09', group: 'SIDDHA COLLEGES', name: 'Sir Issac Newton Naturopathy and Yoga Medical College, Pappakovil, Nagapattinam (Siddha)' },
+
+      // BNYS Colleges
+      { code: '10', group: 'BNYS COLLEGES', name: 'E.G.S. Pillay Naturopathy and Yoga Medical College, Nagore' },
+      { code: '11', group: 'BNYS COLLEGES', name: 'Sir Issac Newton Naturopathy and Yoga Medical College, Pappakovil, Nagapattinam (BNYS)' },
+      { code: '12', group: 'BNYS COLLEGES', name: 'Mother Terasa Naturopathy and Yoga Medical College, Illupur, Pudukottai' },
+      { code: '13', group: 'BNYS COLLEGES', name: 'Annai College of Naturopathy and Yoga Science, Kumbakonam, Thanjavur District' },
+
+      // Physiotherapy Colleges
+      { code: '14', group: 'PHYSIOTHERAPY COLLEGES', name: 'Government Medical College, Cuddalore (Physiotherapy)' },
+      { code: '15', group: 'PHYSIOTHERAPY COLLEGES', name: 'Sir Isaac Newton College of Physiotherapy, Pappakovil, Nagapattinam' },
+      { code: '16', group: 'PHYSIOTHERAPY COLLEGES', name: 'Mother Terasa College of Physiotherapy, Pudukottai' },
+      { code: '17', group: 'PHYSIOTHERAPY COLLEGES', name: 'Annai College of Physiotherapy, Thanjavur' },
+      { code: '18', group: 'PHYSIOTHERAPY COLLEGES', name: 'Mannai Narayanaswamy Paramedical College, Thanjavur' },
     ];
 
     // Placeholder Sports Events & Fees (update once confirmed by staff)
@@ -534,13 +560,22 @@
 
     function populateCollegeDropdown() {
       const sel = document.getElementById('regCollegeSelect');
+      const groups = [];
+      const byGroup = {};
+      COLLEGE_LIST.forEach(c => {
+        const g = c.group || 'COLLEGES';
+        if (!byGroup[g]) {
+          byGroup[g] = [];
+          groups.push(g);
+        }
+        byGroup[g].push(c);
+      });
       sel.innerHTML = `<option value="">-- Select Your College --</option>` +
-        COLLEGE_LIST.map(c =>
-          `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.name)}</option>`
+        groups.map(g =>
+          `<optgroup label="${escapeHtml(g)}">` +
+          byGroup[g].map(c => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.name)}</option>`).join('') +
+          `</optgroup>`
         ).join('');
-      if (COLLEGE_LIST.length === 1) {
-        sel.value = COLLEGE_LIST[0].code;
-      }
     }
 
     function switchTab(tab) {
@@ -1208,12 +1243,12 @@
       // 3. Designation / Year & College Name below PARTICIPANT bar
       const desig = String(s.designation || 'PARTICIPANT').toUpperCase();
       const shortCol = String(s.collegeName || '')
-        .replace(/Government Dental College & Hospital, Cuddalore Dt/i, 'GDCH CUDDALORE')
+        .replace(/Government Dental College & Hospital, Cuddalore( Dt)?/i, 'GDCH CUDDALORE')
         .toUpperCase();
       const subLine = `${desig}  •  ${shortCol}`;
       let subSize = 27;
       ctx.font = `800 ${subSize}px Inter, sans-serif`;
-      while (ctx.measureText(subLine).width > 820 && subSize > 18) {
+      while (ctx.measureText(subLine).width > 860 && subSize > 15) {
         subSize -= 1;
         ctx.font = `800 ${subSize}px Inter, sans-serif`;
       }
