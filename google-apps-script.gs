@@ -1,6 +1,12 @@
 /**
  * Government Dental College & Hospital, Cuddalore Dt
- * THIRAN'27 Inter-College Sports Registration — Google Sheets + Google Drive Receiver
+ * திறன் '27 (THIRAN'27) Inter-College Sports Registration — Google Sheets + Google Drive Receiver
+ *
+ * ANTI-FRAUD PROTECTION INCLUDED:
+ * - Blocks duplicate Transaction IDs (normalizes spaces, dashes, and case so cheating tricks fail!)
+ * - Blocks duplicate Payment Screenshots (SHA-256 image hash check!)
+ * - Stores AI Payment Verification verdict, extracted screenshot time & match details
+ * - Sequential ordering: THIRAN-2027-001, THIRAN-2027-002, THIRAN-2027-003...
  *
  * HOW TO UPDATE EXISTING DEPLOYMENT (20 Seconds — Keeps Exact Same URL!):
  * 1. Replace all code in Extensions -> Apps Script with this file and press Ctrl+S.
@@ -24,31 +30,40 @@ const HEADERS = [
   'Email',
   'Phone Number',
   'College Name',
+  'Entry Type',
   'Selected Sports',
   'Team Name',
   'Total Fee (INR)',
   'Transaction ID',
   'Participant Photo (Drive Link)',
   'Payment Receipt (Drive Link)',
+  'AI Payment Verification',
+  'AI Check Details',
+  'Screenshot Hash',
   'Verification Status',
 ];
+
+function normalizeTxn_(raw) {
+  return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
 
 function doGet(e) {
   try {
     const params = (e && e.parameter) ? e.parameter : {};
     const action = String(params.action || '').toLowerCase();
 
-    // 1. Fetch all registrations from Google Sheet (used by Staff ID Card Generator & App Sync)
+    // 1. Fetch all registrations from Google Sheet (used by Organizing Committee ID Card Desk & App Sync)
     if (action === 'list') {
       const sheet = getOrCreateSheet_();
       const lastRow = sheet.getLastRow();
       const rows = [];
       if (lastRow >= 2) {
-        const values = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+        const numCols = Math.max(HEADERS.length, sheet.getLastColumn());
+        const values = sheet.getRange(2, 1, lastRow - 1, numCols).getValues();
         for (let i = 0; i < values.length; i++) {
           const r = values[i];
           if (!r[0]) continue;
-          const photoUrl = String(r[13] || '');
+          const photoUrl = String(r[14] || '');
           rows.push({
             rowNumber: i + 2,
             registrationId: String(r[0] || ''),
@@ -60,14 +75,17 @@ function doGet(e) {
             email: String(r[6] || ''),
             phone: String(r[7] || '').replace(/^'/, ''),
             collegeName: String(r[8] || ''),
-            selectedSports: String(r[9] || ''),
-            teamName: String(r[10] || ''),
-            totalFee: Number(r[11] || 0),
-            transactionId: String(r[12] || ''),
+            entryType: String(r[9] || 'Participant'),
+            selectedSports: String(r[10] || ''),
+            teamName: String(r[11] || ''),
+            totalFee: Number(r[12] || 0),
+            transactionId: String(r[13] || ''),
             photoUrl: photoUrl,
             photoFileId: extractDriveFileId_(photoUrl),
-            receiptUrl: String(r[14] || ''),
-            status: String(r[15] || 'PENDING VERIFICATION'),
+            receiptUrl: String(r[15] || ''),
+            aiStatus: String(r[16] || ''),
+            aiDetails: String(r[17] || ''),
+            status: String(r[19] || 'PENDING VERIFICATION'),
           });
         }
       }
@@ -85,6 +103,24 @@ function doGet(e) {
         fileId: params.fileId,
         dataUrl: 'data:' + mime + ';base64,' + b64,
       });
+    }
+
+    // 3. Quick Transaction ID duplicate pre-check endpoint (optional live check before submit)
+    if (action === 'check_txn' && params.txn) {
+      const cleanTxn = normalizeTxn_(params.txn);
+      const sheet = getOrCreateSheet_();
+      const lastRow = sheet.getLastRow();
+      let duplicate = false;
+      if (lastRow >= 2 && cleanTxn) {
+        const txnValues = sheet.getRange(2, 14, lastRow - 1, 1).getValues();
+        for (let i = 0; i < txnValues.length; i++) {
+          if (normalizeTxn_(txnValues[i][0]) === cleanTxn) {
+            duplicate = true;
+            break;
+          }
+        }
+      }
+      return jsonResponse({ ok: true, duplicate: duplicate });
     }
 
     return jsonResponse({
@@ -111,28 +147,41 @@ function doPost(e) {
     const email = String(data.email || '').trim().toLowerCase();
     const phone = String(data.phone || '').trim();
     const collegeName = String(data.collegeName || '').trim();
+    const entryType = String(data.entryType || 'Sports Participant').trim();
     const teamName = String(data.teamName || '').trim();
     const transactionId = String(data.transactionId || '').trim().toUpperCase();
+    const normalizedTxn = normalizeTxn_(transactionId);
     const selectedSports = Array.isArray(data.selectedSports) ? data.selectedSports : [];
     const totalFee = Number(data.totalFee || 0);
+    const aiStatus = String(data.aiVerificationStatus || 'UNVERIFIED').trim();
+    const aiDetails = String(data.aiVerificationDetails || '').trim();
+    const receiptHash = String(data.receiptHash || '').trim().toLowerCase();
 
-    if (!fullName || !age || !gender || !email || !phone || !collegeName || !transactionId || selectedSports.length === 0 || !data.photoDataUrl || !data.receiptDataUrl) {
+    if (!fullName || !age || !gender || !email || !phone || !collegeName || !normalizedTxn || normalizedTxn.length < 6 || !data.photoDataUrl || !data.receiptDataUrl) {
       return jsonResponse({
         ok: false,
-        error: 'Please fill all required fields including Participant Photo and Payment Screenshot.',
+        error: 'Please fill all required fields including Participant Photo, valid Transaction ID, and Payment Screenshot.',
+      });
+    }
+
+    if (totalFee <= 0) {
+      return jsonResponse({
+        ok: false,
+        error: 'Minimum registration entry fee is required.',
       });
     }
 
     const sheet = getOrCreateSheet_();
-
-    // Prevent duplicate Transaction IDs & compute next sequential ID: THIRAN-2027-001, 002, 003...
     const lastRow = sheet.getLastRow();
     const idPrefix = 'THIRAN-2027-';
     let maxSeq = 0;
 
+    // STRICT ANTI-FRAUD CHECK: Block duplicate Transaction IDs AND duplicate Payment Screenshot Hashes!
     if (lastRow >= 2) {
       const existingIds = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
-      const txnValues = sheet.getRange(2, 13, lastRow - 1, 1).getValues();
+      const txnValues = sheet.getRange(2, 14, lastRow - 1, 1).getValues();
+      const hashValues = sheet.getRange(2, 19, lastRow - 1, 1).getValues();
+
       for (let i = 0; i < existingIds.length; i++) {
         const regNo = String(existingIds[i][0] || '').trim().toUpperCase();
         if (regNo.indexOf(idPrefix) === 0) {
@@ -141,10 +190,18 @@ function doPost(e) {
             maxSeq = numPart;
           }
         }
-        if (String(txnValues[i][0] || '').trim().toUpperCase() === transactionId) {
+        // 1. Strict Normalized Duplicate Transaction ID Check
+        if (normalizeTxn_(txnValues[i][0]) === normalizedTxn) {
           return jsonResponse({
             ok: false,
-            error: 'Transaction ID "' + transactionId + '" is already registered under ' + regNo + '.',
+            error: 'DUPLICATE TRANSACTION ID: "' + transactionId + '" has already been used for another registration (' + regNo + '). Each participant must submit a unique payment transaction.',
+          });
+        }
+        // 2. Strict Duplicate Payment Screenshot Image Hash Check
+        if (receiptHash && String(hashValues[i][0] || '').trim().toLowerCase() === receiptHash) {
+          return jsonResponse({
+            ok: false,
+            error: 'DUPLICATE SCREENSHOT DETECTED: This exact payment screenshot was already submitted under ' + regNo + '. Reusing screenshots is not allowed.',
           });
         }
       }
@@ -169,14 +226,15 @@ function doPost(e) {
     const receiptLink = saveDataUrlToDrive_(
       data.receiptDataUrl,
       receiptsFolder,
-      registrationId + '_TXN_' + transactionId.replace(/[^a-zA-Z0-9]+/g, '_')
+      registrationId + '_TXN_' + normalizedTxn
     );
 
-    const sportsList = selectedSports.map(function (s) {
-      return typeof s === 'string' ? s : (s.title || '');
-    }).filter(Boolean).join(', ');
+    const sportsList = selectedSports.length > 0
+      ? selectedSports.map(function (s) { return typeof s === 'string' ? s : (s.title || ''); }).filter(Boolean).join(', ')
+      : 'Entry Pass Only (No Sports Event)';
 
     const timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Kolkata', 'dd-MMM-yyyy hh:mm a');
+    const initialStatus = aiStatus === 'AI_VERIFIED' ? 'AI VERIFIED — PENDING FINAL CHECK' : 'PENDING MANUAL REVIEW';
 
     sheet.appendRow([
       registrationId,
@@ -188,13 +246,17 @@ function doPost(e) {
       email,
       "'" + phone,
       collegeName,
+      entryType,
       sportsList,
       teamName || '-',
       totalFee,
       transactionId,
       photoLink || 'Not Uploaded',
       receiptLink || 'Not Uploaded',
-      'PENDING VERIFICATION',
+      aiStatus,
+      aiDetails,
+      receiptHash,
+      initialStatus,
     ]);
 
     return jsonResponse({

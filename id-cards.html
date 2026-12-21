@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Noto+Sans+Tamil:wght@800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Inter', system-ui, sans-serif;
@@ -78,7 +78,7 @@
             Annamalai Nagar, Chidambaram <span class="whitespace-nowrap">-&nbsp;608&nbsp;002</span>
           </p>
           <span class="inline-block mt-1 px-3 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-semibold text-[#1D4ED8]">
-            <strong class="font-display font-black text-[#0B2A8F] text-xs tracking-wide">THIRAN'27</strong> — Student Sports ID Card Generator (Live Google Sheet Sync)
+            <strong class="font-black text-amber-700 text-xs">திறன் '27</strong> • <strong class="font-display font-black text-[#0B2A8F] text-xs tracking-wide">THIRAN'27</strong> (29–31 Jan 2027) — Organizing Committee ID Card Desk
           </span>
         </div>
       </div>
@@ -289,6 +289,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm font-extrabold text-slate-900">${escapeHtml(s.fullName)}</span>
                   <span class="font-mono-id text-[11px] font-bold text-[#0B2A8F] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">${escapeHtml(s.registrationId)}</span>
+                  ${s.aiStatus === 'AI_VERIFIED' ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-700 text-[10px] font-extrabold">🤖 AI Verified</span>` : ''}
                 </div>
                 <div class="text-xs text-slate-600 mt-0.5">
                   <strong>${escapeHtml(s.collegeName)}</strong>${s.designation ? ` • ${escapeHtml(s.designation)}` : ''} • Age ${escapeHtml(s.age)} (${escapeHtml(s.gender)}) • ${escapeHtml(s.phone)}

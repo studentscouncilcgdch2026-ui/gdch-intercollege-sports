@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Government Dental College &amp; Hospital, Cuddalore Dt — Inter-College Sports Registration</title>
+  <title>திறன் '27 — Government Dental College &amp; Hospital, Cuddalore Dt</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+Tamil:wght@800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Inter', system-ui, sans-serif;
@@ -17,6 +18,20 @@
     }
     h1, h2, h3, .font-display { font-family: 'Outfit', sans-serif; }
     .font-mono-id { font-family: 'JetBrains Mono', monospace; }
+
+    /* Expressive Tamil திறன் '27 Display Typography matching the festive brush poster */
+    .thiran-tamil-title {
+      font-family: 'Baloo Thambi 2', 'Noto Sans Tamil', sans-serif;
+      font-weight: 800;
+      display: inline-block;
+      transform: skewX(-9deg);
+      background: linear-gradient(180deg, #F59E0B 0%, #EA580C 58%, #991B1B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 rgba(11, 42, 143, 0.22));
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+    }
 
     .card-light {
       background: #FFFFFF;
@@ -67,8 +82,8 @@
 
   <div class="max-w-3xl mx-auto py-7 px-4 sm:px-6 space-y-5">
 
-    <!-- OFFICIAL COLLEGE HEADER WITH LOGO -->
-    <header class="card-light rounded-3xl p-6 sm:p-8 text-center space-y-3.5">
+    <!-- OFFICIAL COLLEGE HEADER WITH LOGO + TYPED TAMIL திறன் '27 + DATES -->
+    <header class="card-light rounded-3xl p-6 sm:p-8 text-center space-y-3">
       <div class="flex justify-center">
         <img
           src="./college-logo.jpg"
@@ -84,9 +99,23 @@
         <p class="text-[11px] sm:text-sm font-bold tracking-[0.04em] sm:tracking-[0.12em] text-[#991B1B] uppercase">
           Annamalai Nagar, Chidambaram <span class="whitespace-nowrap">-&nbsp;608&nbsp;002</span>
         </p>
-        <div class="pt-1.5">
-          <span class="inline-block px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-xs sm:text-sm font-semibold text-[#1D4ED8]">
-            <strong class="font-display font-black text-[#0B2A8F] text-sm sm:text-base tracking-wide">THIRAN'27</strong> — Inter-College Sports Registration
+      </div>
+
+      <!-- TYPED TAMIL திறன் '27 + INTER-COLLEGE SPORTS FEST + DATES -->
+      <div class="pt-2 border-t border-slate-100 space-y-1.5">
+        <div>
+          <span class="thiran-tamil-title text-4xl sm:text-5xl px-2">திறன் '27</span>
+        </div>
+        <div class="text-xs sm:text-sm font-extrabold tracking-wider text-[#0B2A8F] uppercase">
+          THIRAN'27 — Inter-College Annual Sports Meet
+        </div>
+        <div class="text-[11px] sm:text-xs italic font-semibold text-amber-700">
+          Play &nbsp;•&nbsp; Compete &nbsp;•&nbsp; Celebrate
+        </div>
+        <div class="pt-1 flex justify-center">
+          <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-xs sm:text-sm font-extrabold text-[#0B2A8F]">
+            <span>📅</span>
+            <span>29, 30 &amp; 31 January 2027</span>
           </span>
         </div>
       </div>
@@ -138,14 +167,14 @@
                 <option value="3rd Year BDS">3rd Year</option>
                 <option value="Final Year BDS">Final Year</option>
                 <option value="Intern / CRRI">Intern / CRRI</option>
-                <option value="Postgraduate (PG)">Postgraduate (PG)</option>
-                <option value="Staff">Staff</option>
+                <option value="PG Delegate">PG Delegate</option>
+                <option value="Delegate">Delegate</option>
               </select>
             </div>
 
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">Age <span class="text-red-600">*</span></label>
-              <input id="regAge" type="number" min="15" max="45" required class="field-input" placeholder="e.g. 20" />
+              <input id="regAge" type="number" min="15" max="65" required class="field-input" placeholder="e.g. 20" />
             </div>
 
             <div>
@@ -176,11 +205,11 @@
               <input id="regPhone" type="tel" required minlength="10" class="field-input" placeholder="10-digit mobile number" />
             </div>
 
-            <!-- COLLEGE NAME DROPDOWN (WITH NUMBERED COLLEGE CODE: 01, 02, 03...) -->
+            <!-- COLLEGE NAME DROPDOWN -->
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-slate-700 mb-1.5">Select College Name <span class="text-red-600">*</span></label>
               <select id="regCollegeSelect" required class="field-input"></select>
-              <p class="text-[11px] text-slate-500 mt-1">Your Registration Number (e.g. <span class="font-mono-id font-bold text-[#0B2A8F]">THIRAN-2027-001</span>) is generated automatically upon registration.</p>
+              <p class="text-[11px] text-slate-500 mt-1">Your Registration Number (e.g. <span class="font-mono-id font-bold text-[#0B2A8F]">THIRAN-2027-001</span>) is generated automatically in order upon registration.</p>
             </div>
           </div>
 
@@ -201,35 +230,74 @@
           </div>
         </div>
 
-        <!-- 2. SELECTING SPORTS EVENTS SECOND -->
-        <div class="space-y-3.5 pt-2">
+        <!-- 2. ENTRY PASS & SPORTS EVENTS SECOND -->
+        <div class="space-y-4 pt-2">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-lg bg-[#0B2A8F] text-white text-xs font-extrabold flex items-center justify-center">2</span>
               <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-[#0B2A8F]">
-                Select Sports Events <span class="text-red-600">*</span>
+                Entry Pass &amp; Sports Events <span class="text-red-600">*</span>
               </h2>
             </div>
             <span id="selectedSportsFeeBadge" class="font-mono-id px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-xs font-bold text-amber-800">
-              Total Fee: ₹0
+              Total Fee: ₹200
             </span>
           </div>
 
-          <div id="sportChipsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <!-- MANDATORY MINIMUM ENTRY PASS CHOICE (SO NOBODY ENTERS FREE JUST TO WATCH) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              id="btnModeSports"
+              onclick="setEntryMode('sports')"
+              class="text-left p-3.5 rounded-2xl border-2 border-[#0B2A8F] bg-blue-50/70 transition"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-[#0B2A8F]">🏆 Participant + Sports Events</span>
+                <span class="font-mono-id text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Base ₹200 + Events</span>
+              </div>
+              <p class="text-[11px] text-slate-600 mt-1">Mandatory entry pass (₹200) plus the sports event(s) you select below.</p>
+            </button>
 
-          <!-- OPTIONAL TEAM NAME (ONLY IF TEAM SPORT SELECTED) -->
-          <div id="teamNameRow" class="hidden pt-2 space-y-1.5">
-            <label class="block text-xs font-bold text-slate-700">Team Name (Optional — for team sports)</label>
-            <input id="regTeamName" class="field-input" placeholder="Enter your team name" />
+            <button
+              type="button"
+              id="btnModeEntryOnly"
+              onclick="setEntryMode('entry_only')"
+              class="text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 transition"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800">🎟️ Entry Pass Only (Attendee / Viewer)</span>
+                <span class="font-mono-id text-[11px] font-bold text-[#0B2A8F] bg-blue-50 px-2 py-0.5 rounded-full">₹200 Min Fee</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Not competing in sports? Pay the mandatory ₹200 minimum entry fee to attend.</p>
+            </button>
+          </div>
+
+          <!-- SPORTS SELECTION GRID (SHOWN IN SPORTS MODE) -->
+          <div id="sportsPickerBlock" class="space-y-3">
+            <div class="text-xs font-bold text-slate-600">Select one or more sports events to compete in:</div>
+            <div id="sportChipsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+            <!-- OPTIONAL TEAM NAME (ONLY IF TEAM SPORT SELECTED) -->
+            <div id="teamNameRow" class="hidden pt-1 space-y-1.5">
+              <label class="block text-xs font-bold text-slate-700">Team Name (Optional — for team sports)</label>
+              <input id="regTeamName" class="field-input" placeholder="Enter your team name" />
+            </div>
+          </div>
+
+          <!-- TRANSPARENT FEE BREAKDOWN BAR -->
+          <div id="feeSummaryBar" class="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span id="feeBreakdownText" class="text-slate-600 font-medium">Mandatory Entry Fee: ₹200</span>
+            <span id="feeGrandTotalText" class="font-mono-id font-extrabold text-sm text-[#0B2A8F]">Total Payable: ₹200</span>
           </div>
         </div>
 
-        <!-- 3. PAYMENT TRANSACTION ID -->
+        <!-- 3. PAYMENT TRANSACTION ID & AI SCREENSHOT VERIFICATION -->
         <div class="space-y-4 pt-2">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-lg bg-[#0B2A8F] text-white text-xs font-extrabold flex items-center justify-center">3</span>
-              <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-[#0B2A8F]">Payment Details</h2>
+              <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-[#0B2A8F]">Payment &amp; AI Verification</h2>
             </div>
             <div class="text-xs text-slate-600 font-medium">
               UPI ID: <code id="upiIdDisplay" class="font-mono-id text-[#0B2A8F] font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">gdchsports@upi</code>
@@ -240,7 +308,8 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">Payment Transaction ID / UTR <span class="text-red-600">*</span></label>
-              <input id="regTxnId" required class="field-input font-mono-id uppercase" placeholder="Enter Transaction ID" />
+              <input id="regTxnId" required oninput="onTxnInputChanged()" class="field-input font-mono-id uppercase" placeholder="Enter 12-digit UTR / TXN ID" />
+              <p id="txnDupHint" class="hidden text-[11px] font-bold mt-1"></p>
             </div>
 
             <div>
@@ -251,6 +320,28 @@
                 <input id="regReceiptInput" type="file" accept="image/*" class="hidden" onchange="handleReceiptUpload(event)" />
               </label>
             </div>
+          </div>
+
+          <!-- LIVE AI PAYMENT VERIFICATION STATUS CARD -->
+          <div id="aiVerifyCard" class="hidden rounded-2xl border p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 font-extrabold text-sm" id="aiVerifyHeader">
+                <span>🤖</span><span>AI Payment Screenshot Verification</span>
+              </div>
+              <span id="aiVerifyPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase">Checking...</span>
+            </div>
+
+            <!-- Progress bar while Tesseract OCR scans screenshot -->
+            <div id="aiProgressWrap" class="hidden space-y-1">
+              <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                <div id="aiProgressBar" class="h-full bg-[#1D4ED8] transition-all duration-200" style="width: 10%"></div>
+              </div>
+              <p id="aiProgressLabel" class="text-[11px] text-slate-500">Scanning payment screenshot for Transaction ID, amount &amp; timestamp...</p>
+            </div>
+
+            <!-- Detailed checklist -->
+            <div id="aiChecklist" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 text-[11px]"></div>
+            <p id="aiGuidanceNote" class="hidden text-[11px] font-semibold pt-1"></p>
           </div>
         </div>
 
@@ -296,8 +387,8 @@
     <section id="tabEvents" class="hidden card-light rounded-3xl p-6 sm:p-7 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
         <div>
-          <h2 class="font-display text-xl font-black text-[#0B2A8F]">Inter-College Sports Events</h2>
-          <p class="text-xs text-slate-500">Select any sport here and it will be pre-selected in the Registration tab.</p>
+          <h2 class="font-display text-xl font-black text-[#0B2A8F]">திறன் '27 — Sports Events &amp; Fees</h2>
+          <p class="text-xs text-slate-500">Mandatory Minimum Entry Fee: <strong>₹200</strong> per attendee. Sports event fees below are added on top.</p>
         </div>
         <button type="button" onclick="switchTab('register')" class="px-4 py-2 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold transition">
           Go to Registration →
@@ -313,18 +404,19 @@
 
   <script>
     // =========================================================================
-    // GOOGLE SHEETS + GOOGLE DRIVE WEB APP URL
+    // CONFIG — EDIT ENTRY FEE, COLLEGES, OR EVENTS EASILY ONCE CONFIRMED
     // =========================================================================
     const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzDq9YCUaC2K4rF7CnfAQopaUmpLbN_q3os3rn8C3WhqdtU5JNXytv_eXnU6IgTPzYEZg/exec';
 
-    // =========================================================================
-    // PARTICIPATING COLLEGES LIST (ADD MORE COLLEGES AS 02, 03, 04... LATER!)
-    // Registration Number automatically becomes: THIRAN <code: 01>-<seq: 001>
-    // =========================================================================
+    // Mandatory Minimum Entry Fee (applies to ALL attendees, including Entry Pass Only!)
+    const BASE_ENTRY_FEE = 200;
+
+    // Participating Colleges List (add 02, 03, 04... here once confirmed)
     const COLLEGE_LIST = [
       { code: '01', name: 'Government Dental College & Hospital, Cuddalore Dt' },
     ];
 
+    // Placeholder Sports Events & Fees (update once confirmed by staff)
     const FALLBACK_SPORTS = [
       { id: 'spt_cricket_m', title: 'Inter-College Cricket', genderCategory: "Men's", format: 'Team (11 + 4 Subs)', isTeamSport: true, fee: 1500, feeUnit: 'per team', hallOrVenue: 'Main Cricket Ground' },
       { id: 'spt_football_m', title: '7-A-Side Football', genderCategory: "Men's", format: 'Team (7 + 3 Subs)', isTeamSport: true, fee: 1200, feeUnit: 'per team', hallOrVenue: 'Campus Turf Arena' },
@@ -341,9 +433,24 @@
     let sportsCatalog = FALLBACK_SPORTS;
     let hostUpiId = 'gdchsports@upi';
     let serverOnline = false;
+    let entryMode = 'sports'; // 'sports' | 'entry_only'
     const selectedIds = new Set();
+
     let photoDataUrl = '';
     let receiptDataUrl = '';
+    let receiptHashHex = '';
+    let lastOcrText = '';
+    let ocrInProgress = false;
+    let txnDuplicateCheckTimer = null;
+    let isTxnDuplicate = false;
+
+    let aiVerdict = {
+      status: 'UNVERIFIED', // 'AI_VERIFIED' | 'AI_REJECTED' | 'AI_REVIEW' | 'UNVERIFIED'
+      canSubmit: false,
+      summary: '',
+      blockReason: '',
+    };
+
     let lastConfirmedReg = null;
     let templateImgObj = null;
 
@@ -354,7 +461,30 @@
         isError ? 'bg-red-600 text-white' : 'bg-[#0B2A8F] text-white'
       }`;
       t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3200);
+      setTimeout(() => t.classList.add('hidden'), 3400);
+    }
+
+    function normalizeTxn(str) {
+      return String(str || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    function ocrFuzzyNormalize(str) {
+      // Tolerates classic OCR digit confusions (O->0, I/L->1, S->5, B->8) when matching UTR strings
+      return normalizeTxn(str)
+        .replace(/O/g, '0')
+        .replace(/[IL]/g, '1')
+        .replace(/S/g, '5')
+        .replace(/B/g, '8');
+    }
+
+    async function sha256HexFromFile(file) {
+      try {
+        const buf = await file.arrayBuffer();
+        const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (_) {
+        return 'hash_' + file.size + '_' + file.lastModified;
+      }
     }
 
     function loadMasterTemplate() {
@@ -401,6 +531,21 @@
         : 'py-3 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100';
     }
 
+    function setEntryMode(mode) {
+      entryMode = mode;
+      const isSports = mode === 'sports';
+      document.getElementById('btnModeSports').className = isSports
+        ? 'text-left p-3.5 rounded-2xl border-2 border-[#0B2A8F] bg-blue-50/70 transition'
+        : 'text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 transition';
+      document.getElementById('btnModeEntryOnly').className = !isSports
+        ? 'text-left p-3.5 rounded-2xl border-2 border-[#0B2A8F] bg-blue-50/70 transition'
+        : 'text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 transition';
+      document.getElementById('sportsPickerBlock').classList.toggle('hidden', !isSports);
+      if (!isSports) selectedIds.clear();
+      renderSports();
+      if (lastOcrText) evaluateAiVerification();
+    }
+
     async function initPortal() {
       populateCollegeDropdown();
       loadMasterTemplate();
@@ -422,19 +567,32 @@
     }
 
     function toggleSport(id) {
+      if (entryMode !== 'sports') setEntryMode('sports');
       if (selectedIds.has(id)) selectedIds.delete(id);
       else selectedIds.add(id);
       renderSports();
+      if (lastOcrText) evaluateAiVerification();
     }
 
     function getSelectedSports() {
-      return sportsCatalog.filter(s => selectedIds.has(s.id));
+      return entryMode === 'sports' ? sportsCatalog.filter(s => selectedIds.has(s.id)) : [];
+    }
+
+    function getTotalFee() {
+      const sportsTotal = getSelectedSports().reduce((sum, s) => sum + Number(s.fee || 0), 0);
+      return BASE_ENTRY_FEE + sportsTotal;
     }
 
     function renderSports() {
       const selected = getSelectedSports();
-      const totalFee = selected.reduce((sum, s) => sum + Number(s.fee || 0), 0);
+      const sportsFee = selected.reduce((sum, s) => sum + Number(s.fee || 0), 0);
+      const totalFee = BASE_ENTRY_FEE + sportsFee;
+
       document.getElementById('selectedSportsFeeBadge').textContent = `Total Fee: ₹${totalFee}`;
+      document.getElementById('feeBreakdownText').textContent = entryMode === 'entry_only'
+        ? `Mandatory General Entry Pass: ₹${BASE_ENTRY_FEE}`
+        : `Mandatory Entry Fee: ₹${BASE_ENTRY_FEE}  +  Sports (${selected.length}): ₹${sportsFee}`;
+      document.getElementById('feeGrandTotalText').textContent = `Total Payable: ₹${totalFee}`;
 
       const hasTeam = selected.some(s => s.isTeamSport);
       document.getElementById('teamNameRow').classList.toggle('hidden', !hasTeam);
@@ -456,7 +614,7 @@
               <div class="text-[11px] text-slate-500">${escapeHtml(sp.genderCategory || '')} • ${escapeHtml(sp.format || '')}</div>
             </div>
             <div class="shrink-0 text-right">
-              <div class="font-mono-id text-xs font-bold ${on ? 'text-[#0B2A8F]' : 'text-slate-700'}">₹${sp.fee}</div>
+              <div class="font-mono-id text-xs font-bold ${on ? 'text-[#0B2A8F]' : 'text-slate-700'}">+₹${sp.fee}</div>
               <div class="text-[10px] font-extrabold ${on ? 'text-emerald-700' : 'text-slate-400'}">${on ? '✓ Selected' : '+ Select'}</div>
             </div>
           </button>
@@ -472,7 +630,7 @@
               <div class="text-xs text-slate-500">${escapeHtml(sp.genderCategory || '')} • ${escapeHtml(sp.format || '')} • ${escapeHtml(sp.hallOrVenue || '')}</div>
             </div>
             <div class="flex items-center gap-3">
-              <span class="font-mono-id text-sm font-bold text-[#0B2A8F]">₹${sp.fee}</span>
+              <span class="font-mono-id text-sm font-bold text-[#0B2A8F]">+₹${sp.fee}</span>
               <button type="button" onclick="toggleSport('${sp.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${
                 on ? 'bg-emerald-600 text-white' : 'bg-[#0B2A8F] text-white hover:bg-[#1D4ED8]'
               }">
@@ -504,32 +662,367 @@
           prev.src = photoDataUrl;
           prev.classList.remove('hidden');
           document.getElementById('photoBoxEmpty').classList.add('hidden');
-          document.getElementById('photoStatusText').textContent = `Photo Uploaded (${file.name})`;
+          document.getElementById('photoStatusText').textContent = `✓ Photo Uploaded (${file.name})`;
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function handleReceiptUpload(evt) {
+    // =========================================================================
+    // LIVE DUPLICATE TRANSACTION ID CHECK + AI SCREENSHOT OCR VERIFIER
+    // =========================================================================
+    function onTxnInputChanged() {
+      const txn = normalizeTxn(document.getElementById('regTxnId').value);
+      const hint = document.getElementById('txnDupHint');
+      isTxnDuplicate = false;
+
+      if (txnDuplicateCheckTimer) clearTimeout(txnDuplicateCheckTimer);
+      if (txn.length < 6) {
+        hint.classList.add('hidden');
+      } else if (GOOGLE_SHEET_WEBAPP_URL) {
+        hint.textContent = 'Checking Transaction ID uniqueness...';
+        hint.className = 'text-[11px] font-semibold text-slate-500 mt-1';
+        hint.classList.remove('hidden');
+        txnDuplicateCheckTimer = setTimeout(() => checkTxnDuplicateLive(txn), 550);
+      }
+
+      if (lastOcrText && !ocrInProgress) {
+        evaluateAiVerification();
+      }
+    }
+
+    async function checkTxnDuplicateLive(cleanTxn) {
+      const hint = document.getElementById('txnDupHint');
+      try {
+        const res = await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?action=check_txn&txn=${encodeURIComponent(cleanTxn)}`);
+        const data = await res.json();
+        if (data.ok && data.duplicate) {
+          isTxnDuplicate = true;
+          hint.textContent = '❌ This Transaction ID has ALREADY been used! Duplicate Transaction IDs are blocked.';
+          hint.className = 'text-[11px] font-bold text-red-600 mt-1';
+          hint.classList.remove('hidden');
+        } else if (data.ok) {
+          isTxnDuplicate = false;
+          hint.textContent = '✓ Transaction ID is unique (not previously registered).';
+          hint.className = 'text-[11px] font-bold text-emerald-700 mt-1';
+          hint.classList.remove('hidden');
+        }
+      } catch (_) {
+        // Backend doPost also strictly blocks duplicates even if pre-check is skipped
+      }
+      if (lastOcrText && !ocrInProgress) evaluateAiVerification();
+    }
+
+    async function handleReceiptUpload(evt) {
       const file = evt.target.files?.[0];
       if (!file) return;
+
+      receiptHashHex = await sha256HexFromFile(file);
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const scale = Math.min(1, 900 / img.width);
+          const scale = Math.min(1, 1100 / img.width);
           const c = document.createElement('canvas');
           c.width = Math.round(img.width * scale);
           c.height = Math.round(img.height * scale);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          receiptDataUrl = c.toDataURL('image/jpeg', 0.82);
+          receiptDataUrl = c.toDataURL('image/jpeg', 0.86);
           document.getElementById('receiptLabel').textContent = `✓ ${file.name}`;
           document.getElementById('receiptLabel').className = 'truncate font-bold text-emerald-700';
+          runAiScreenshotOcr(receiptDataUrl);
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    async function runAiScreenshotOcr(imageDataUrl) {
+      const card = document.getElementById('aiVerifyCard');
+      const pill = document.getElementById('aiVerifyPill');
+      const progWrap = document.getElementById('aiProgressWrap');
+      const progBar = document.getElementById('aiProgressBar');
+      const progLabel = document.getElementById('aiProgressLabel');
+      const checklist = document.getElementById('aiChecklist');
+      const guide = document.getElementById('aiGuidanceNote');
+
+      card.className = 'rounded-2xl border border-blue-200 bg-blue-50/60 p-4 space-y-2.5 text-xs';
+      card.classList.remove('hidden');
+      pill.textContent = 'AI Scanning...';
+      pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-blue-600 text-white';
+      progWrap.classList.remove('hidden');
+      progBar.style.width = '12%';
+      progLabel.textContent = 'AI is reading Transaction ID, amount & payment date/time from your screenshot...';
+      checklist.classList.add('hidden');
+      guide.classList.add('hidden');
+
+      ocrInProgress = true;
+      lastOcrText = '';
+
+      try {
+        if (typeof Tesseract === 'undefined') {
+          throw new Error('AI OCR library failed to load');
+        }
+        const result = await Tesseract.recognize(imageDataUrl, 'eng', {
+          logger: m => {
+            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+              const pct = Math.max(15, Math.min(98, Math.round(m.progress * 100)));
+              progBar.style.width = pct + '%';
+              progLabel.textContent = `AI scanning payment proof... ${pct}%`;
+            }
+          },
+        });
+        lastOcrText = (result && result.data && result.data.text) ? result.data.text : '';
+
+        // Smart helper: if student uploaded screenshot BEFORE typing TXN ID, auto-fill detected 12-digit UTR!
+        const txnInput = document.getElementById('regTxnId');
+        if (!txnInput.value.trim() && lastOcrText) {
+          const utrMatch = lastOcrText.match(/\b(\d{12})\b/) || lastOcrText.match(/\b([A-Z0-9]{12,22})\b/);
+          if (utrMatch && /\d{8,}/.test(utrMatch[1])) {
+            txnInput.value = utrMatch[1].toUpperCase();
+            onTxnInputChanged();
+            showToast(`AI auto-detected Transaction ID: ${utrMatch[1]}`);
+          }
+        }
+      } catch (err) {
+        lastOcrText = '';
+      } finally {
+        ocrInProgress = false;
+        progWrap.classList.add('hidden');
+        evaluateAiVerification();
+      }
+    }
+
+    function parseScreenshotDateFreshness(text) {
+      const now = new Date();
+      const todayDay = now.getDate();
+      const todayMonth = now.getMonth(); // 0..11
+      const todayYear = now.getFullYear();
+
+      const lower = String(text || '').toLowerCase();
+      if (/\btoday\b/.test(lower)) {
+        return { found: true, fresh: true, label: 'Today (Matches registration date)' };
+      }
+
+      const months = {
+        jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3,
+        may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7, sep: 8, sept: 8, september: 8,
+        oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11,
+      };
+
+      // Pattern 1: "21 Dec 2026" or "21 Dec"
+      const m1 = lower.match(/\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*[\s,]*(\d{4})?\b/);
+      // Pattern 2: "Dec 21, 2026" or "Dec 21"
+      const m2 = lower.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?[\s,]*(\d{4})?\b/);
+      // Pattern 3: "21/12/2026" or "21-12-2026"
+      const m3 = lower.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
+
+      let parsedDate = null;
+      let rawMatched = '';
+
+      if (m1) {
+        const d = parseInt(m1[1], 10);
+        const mo = months[m1[2]];
+        const yr = m1[3] ? parseInt(m1[3], 10) : todayYear;
+        if (d >= 1 && d <= 31 && mo !== undefined) {
+          parsedDate = new Date(yr, mo, d);
+          rawMatched = m1[0];
+        }
+      } else if (m2) {
+        const mo = months[m2[1]];
+        const d = parseInt(m2[2], 10);
+        const yr = m2[3] ? parseInt(m2[3], 10) : todayYear;
+        if (d >= 1 && d <= 31 && mo !== undefined) {
+          parsedDate = new Date(yr, mo, d);
+          rawMatched = m2[0];
+        }
+      } else if (m3) {
+        const d = parseInt(m3[1], 10);
+        const mo = parseInt(m3[2], 10) - 1;
+        const yr = parseInt(m3[3], 10);
+        if (d >= 1 && d <= 31 && mo >= 0 && mo <= 11) {
+          parsedDate = new Date(yr, mo, d);
+          rawMatched = m3[0];
+        }
+      }
+
+      const timeMatch = lower.match(/\b(\d{1,2}:\d{2}\s*(?:am|pm)?)\b/);
+      const timeStr = timeMatch ? timeMatch[1].toUpperCase() : '';
+
+      if (!parsedDate) {
+        if (timeStr) {
+          return { found: true, fresh: true, label: `Time detected (${timeStr})` };
+        }
+        return { found: false, fresh: null, label: 'Date/time not clearly readable' };
+      }
+
+      const todayStart = new Date(todayYear, todayMonth, todayDay);
+      const diffDays = Math.abs(Math.round((todayStart - parsedDate) / (1000 * 60 * 60 * 24)));
+      // Allow same day or up to 1 day (e.g. paid late night before midnight / timezone)
+      if (diffDays <= 1) {
+        return { found: true, fresh: true, label: `${rawMatched.toUpperCase()}${timeStr ? ' ' + timeStr : ''} (Matches registration period)` };
+      }
+      return { found: true, fresh: false, label: `${rawMatched.toUpperCase()} (${diffDays} days away from today — old/mismatched screenshot!)` };
+    }
+
+    function evaluateAiVerification() {
+      const card = document.getElementById('aiVerifyCard');
+      const pill = document.getElementById('aiVerifyPill');
+      const checklist = document.getElementById('aiChecklist');
+      const guide = document.getElementById('aiGuidanceNote');
+
+      const typedTxn = normalizeTxn(document.getElementById('regTxnId').value);
+      const expectedFee = getTotalFee();
+      const rawOcr = lastOcrText || '';
+      const lowerOcr = rawOcr.toLowerCase();
+      const fuzzyOcr = ocrFuzzyNormalize(rawOcr);
+      const fuzzyTxn = ocrFuzzyNormalize(typedTxn);
+
+      // 1. Genuine Payment Screenshot Keywords Check
+      const paymentKeywords = ['upi', 'utr', 'transaction', 'paid', 'completed', 'success', 'successful', 'gpay', 'google pay', 'phonepe', 'paytm', 'bhim', 'ref', 'debited', 'transfer', 'payment', 'bank', 'rs', '₹'];
+      const matchedKeywords = paymentKeywords.filter(k => lowerOcr.includes(k));
+      const looksLikePayment = matchedKeywords.length >= 2 || (matchedKeywords.length >= 1 && /\d{10,}/.test(rawOcr.replace(/\s+/g, '')));
+
+      // 2. Transaction ID Exact / Fuzzy Match in Screenshot
+      let txnMatched = false;
+      let txnHint = 'Enter Transaction ID to compare';
+      if (typedTxn.length >= 6) {
+        if (fuzzyOcr.includes(fuzzyTxn)) {
+          txnMatched = true;
+          txnHint = `Matched "${typedTxn}" inside screenshot`;
+        } else {
+          // Check if screenshot contains a DIFFERENT 12-digit UTR!
+          const otherUtrs = (rawOcr.replace(/[\s\-]/g, '').match(/\d{12}/g) || []);
+          if (otherUtrs.length > 0) {
+            txnHint = `MISMATCH: Screenshot shows "${otherUtrs[0]}" instead of "${typedTxn}"`;
+          } else {
+            txnHint = `Could not find "${typedTxn}" in screenshot`;
+          }
+        }
+      }
+
+      // 3. Payment Date / Timestamp Freshness Check
+      const timeCheck = parseScreenshotDateFreshness(rawOcr);
+
+      // 4. Payable Amount Check
+      const cleanNums = rawOcr.replace(/,/g, '');
+      const amountMatched = expectedFee > 0 && new RegExp(`(?:₹|rs\\.?|inr|\\s|^)${expectedFee}(?:\\.00)?(?:\\s|$)`, 'i').test(cleanNums);
+
+      // Render Checklist UI
+      const items = [
+        {
+          ok: looksLikePayment,
+          label: looksLikePayment ? 'Genuine UPI/Payment screenshot detected' : 'Not recognized as a payment screenshot',
+        },
+        {
+          ok: txnMatched,
+          label: txnHint,
+        },
+        {
+          ok: timeCheck.fresh !== false,
+          warn: timeCheck.fresh === null,
+          label: `Timing: ${timeCheck.label}`,
+        },
+        {
+          ok: !isTxnDuplicate,
+          label: isTxnDuplicate ? 'DUPLICATE Transaction ID (already used!)' : 'Unique Transaction ID check',
+        },
+      ];
+
+      checklist.innerHTML = items.map(it => {
+        const cls = it.ok
+          ? (it.warn ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800')
+          : 'bg-red-50 border-red-200 text-red-700 font-bold';
+        const icon = it.ok ? (it.warn ? '⚠' : '✓') : '✕';
+        return `<div class="px-2.5 py-1.5 rounded-lg border ${cls}">${icon} ${escapeHtml(it.label)}</div>`;
+      }).join('');
+      checklist.classList.remove('hidden');
+
+      // Final AI Verdict Decision
+      const detailsSummary = `TXN_MATCH=${txnMatched}; PAYMENT_UI=${looksLikePayment}; TIME=${timeCheck.label}; AMT_${expectedFee}=${amountMatched}`;
+
+      if (isTxnDuplicate) {
+        aiVerdict = {
+          status: 'AI_REJECTED',
+          canSubmit: false,
+          summary: detailsSummary,
+          blockReason: 'This Transaction ID has already been used for another registration. Duplicate Transaction IDs are strictly blocked.',
+        };
+        card.className = 'rounded-2xl border-2 border-red-400 bg-red-50 p-4 space-y-2.5 text-xs';
+        pill.textContent = '❌ Duplicate Blocked';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-red-600 text-white';
+        guide.textContent = aiVerdict.blockReason;
+        guide.className = 'text-[11px] font-bold text-red-700 pt-1';
+        guide.classList.remove('hidden');
+      } else if (!looksLikePayment) {
+        aiVerdict = {
+          status: 'AI_REJECTED',
+          canSubmit: false,
+          summary: detailsSummary,
+          blockReason: 'AI could not verify this image as a real UPI/bank payment screenshot. Please upload a clear full payment confirmation screenshot showing UTR/Transaction ID, Amount, and Date/Time.',
+        };
+        card.className = 'rounded-2xl border-2 border-red-400 bg-red-50 p-4 space-y-2.5 text-xs';
+        pill.textContent = '❌ Invalid Screenshot';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-red-600 text-white';
+        guide.textContent = aiVerdict.blockReason;
+        guide.className = 'text-[11px] font-bold text-red-700 pt-1';
+        guide.classList.remove('hidden');
+      } else if (typedTxn.length >= 6 && !txnMatched) {
+        aiVerdict = {
+          status: 'AI_REJECTED',
+          canSubmit: false,
+          summary: detailsSummary,
+          blockReason: `Transaction ID mismatch! Your typed Transaction ID ("${typedTxn}") was NOT found in the uploaded payment screenshot. Please enter the exact UTR/Transaction ID shown on your payment receipt.`,
+        };
+        card.className = 'rounded-2xl border-2 border-red-400 bg-red-50 p-4 space-y-2.5 text-xs';
+        pill.textContent = '❌ TXN Mismatch';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-red-600 text-white';
+        guide.textContent = aiVerdict.blockReason;
+        guide.className = 'text-[11px] font-bold text-red-700 pt-1';
+        guide.classList.remove('hidden');
+      } else if (timeCheck.fresh === false) {
+        aiVerdict = {
+          status: 'AI_REJECTED',
+          canSubmit: false,
+          summary: detailsSummary,
+          blockReason: `Payment screenshot date mismatch (${timeCheck.label}). Please upload the payment screenshot made for today's registration.`,
+        };
+        card.className = 'rounded-2xl border-2 border-red-400 bg-red-50 p-4 space-y-2.5 text-xs';
+        pill.textContent = '❌ Old / Invalid Date';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-red-600 text-white';
+        guide.textContent = aiVerdict.blockReason;
+        guide.className = 'text-[11px] font-bold text-red-700 pt-1';
+        guide.classList.remove('hidden');
+      } else if (txnMatched && looksLikePayment) {
+        aiVerdict = {
+          status: 'AI_VERIFIED',
+          canSubmit: true,
+          summary: detailsSummary,
+          blockReason: '',
+        };
+        card.className = 'rounded-2xl border-2 border-emerald-400 bg-emerald-50/70 p-4 space-y-2.5 text-xs';
+        pill.textContent = '✓ AI Verified';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-emerald-600 text-white';
+        guide.textContent = amountMatched
+          ? `✓ Verified! Transaction ID, ₹${expectedFee} amount, and screenshot timing match.`
+          : '✓ Verified! Transaction ID and payment screenshot matched. You can submit your registration now.';
+        guide.className = 'text-[11px] font-bold text-emerald-700 pt-1';
+        guide.classList.remove('hidden');
+      } else {
+        aiVerdict = {
+          status: 'UNVERIFIED',
+          canSubmit: false,
+          summary: detailsSummary,
+          blockReason: 'Please enter the exact Transaction ID shown in your uploaded payment screenshot.',
+        };
+        card.className = 'rounded-2xl border border-amber-300 bg-amber-50 p-4 space-y-2.5 text-xs';
+        pill.textContent = 'Enter TXN ID';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-amber-500 text-white';
+        guide.textContent = aiVerdict.blockReason;
+        guide.className = 'text-[11px] font-semibold text-amber-800 pt-1';
+        guide.classList.remove('hidden');
+      }
     }
 
     function copyUpi() {
@@ -550,14 +1043,22 @@
         return showFormError('Please upload the participant photo.');
       }
       const selected = getSelectedSports();
-      if (selected.length === 0) {
-        return showFormError('Please select at least one sport event.');
+      if (entryMode === 'sports' && selected.length === 0) {
+        return showFormError('Please select at least one sport event — or switch to "Entry Pass Only (₹200 Min Fee)" if attending without playing a sport.');
       }
       if (!receiptDataUrl) {
         return showFormError('Please upload your payment screenshot before submitting.');
       }
+      if (ocrInProgress) {
+        return showFormError('Please wait a few seconds for AI Payment Verification to finish scanning your screenshot.');
+      }
+      evaluateAiVerification();
+      if (!aiVerdict.canSubmit) {
+        return showFormError(aiVerdict.blockReason || 'AI Payment Verification failed. Please verify your Transaction ID and payment screenshot.');
+      }
 
       const genderEl = document.querySelector('input[name="regGender"]:checked');
+      const totalFee = getTotalFee();
       const payload = {
         fullName: document.getElementById('regFullName').value.trim(),
         designation: document.getElementById('regDesignation').value.trim() || 'Participant',
@@ -567,13 +1068,17 @@
         phone: document.getElementById('regPhone').value.trim(),
         collegeCode: collegeObj.code,
         collegeName: collegeObj.name,
+        entryType: entryMode === 'entry_only' ? 'Entry Pass Only' : 'Sports Participant',
         teamName: document.getElementById('regTeamName').value.trim(),
         selectedSports: selected.map(s => ({ id: s.id, title: s.title, fee: s.fee })),
-        totalFee: selected.reduce((sum, s) => sum + Number(s.fee || 0), 0),
-        transactionId: document.getElementById('regTxnId').value.trim().toUpperCase(),
+        totalFee,
+        transactionId: normalizeTxn(document.getElementById('regTxnId').value),
         paymentMethod: 'UPI',
         photoDataUrl,
         receiptDataUrl,
+        receiptHash: receiptHashHex,
+        aiVerificationStatus: aiVerdict.status,
+        aiVerificationDetails: aiVerdict.summary,
       };
 
       const btn = document.getElementById('submitBtn');
@@ -613,7 +1118,7 @@
         lastConfirmedReg = {
           ...payload,
           registrationId: regId,
-          selectedSportsText: selected.map(s => s.title).join(', '),
+          selectedSportsText: selected.length ? selected.map(s => s.title).join(', ') : 'Entry Pass Only',
         };
 
         document.getElementById('doneRegNo').textContent = regId;
@@ -636,37 +1141,33 @@
     // =========================================================================
     function renderThiranIdCard(canvas, s, photoImg, tplImg) {
       const ctx = canvas.getContext('2d');
-      const W = canvas.width;   // 1024
-      const H = canvas.height;  // 1536
+      const W = canvas.width;
+      const H = canvas.height;
 
       ctx.fillStyle = '#08090B';
       ctx.fillRect(0, 0, W, H);
 
-      // 1. Draw the official master template background (with real GDCH logo & PLAY • COMPETE • CELEBRATE)
       if (tplImg) {
         ctx.drawImage(tplImg, 0, 0, W, H);
       }
 
-      // 2. Draw Student Uploaded Photo clipped neatly inside the gold photo frame (x:350, y:491, w:323, h:376, r:22)
+      // 1. Uploaded Student Photo inside gold frame
       const px = 350, py = 491, pw = 323, ph = 376, pr = 22;
       ctx.save();
       drawRoundedRect(ctx, px, py, pw, ph, pr);
       ctx.clip();
       if (photoImg) {
-        // Cover-fit crop so any aspect ratio fills the frame cleanly without distortion
         const scale = Math.max(pw / photoImg.width, ph / photoImg.height);
         const dw = photoImg.width * scale;
         const dh = photoImg.height * scale;
-        const dx = px + (pw - dw) / 2;
-        const dy = py + (ph - dh) * 0.25;
-        ctx.drawImage(photoImg, dx, dy, dw, dh);
+        ctx.drawImage(photoImg, px + (pw - dw) / 2, py + (ph - dh) * 0.25, dw, dh);
       } else {
         ctx.fillStyle = '#E2E8F0';
         ctx.fillRect(px, py, pw, ph);
       }
       ctx.restore();
 
-      // 3. Student Name on the Metallic Silver Ribbon (centered at x:512, y:954)
+      // 2. Student Name on Metallic Silver Ribbon
       const nameStr = String(s.fullName || '').toUpperCase().trim();
       let nameSize = 54;
       ctx.font = `900 ${nameSize}px Outfit, Inter, sans-serif`;
@@ -679,7 +1180,7 @@
       ctx.fillStyle = '#0F172A';
       ctx.fillText(nameStr, 512, 938);
 
-      // 4. Designation / Year & College Name below PARTICIPANT bar (y:1084)
+      // 3. Designation / Year & College Name below PARTICIPANT bar
       const desig = String(s.designation || 'PARTICIPANT').toUpperCase();
       const shortCol = String(s.collegeName || '')
         .replace(/Government Dental College & Hospital, Cuddalore Dt/i, 'GDCH CUDDALORE')
@@ -694,15 +1195,14 @@
       ctx.fillStyle = '#F8FAFC';
       ctx.fillText(subLine, 512, 1084);
 
-      // 5. Registration ID (THIRAN-2027-001) below "REGISTRATION ID" label (x:94, y:1211)
+      // 4. Registration ID (THIRAN-2027-001)
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#FFFFFF';
       ctx.font = '900 50px Outfit, "JetBrains Mono", sans-serif';
       ctx.fillText(String(s.registrationId || 'THIRAN-2027-001'), 94, 1211);
 
-      // 6. Real Scannable Attendance QR Code inside the pure-white gold QR frame (x:726, y:1121, size:204)
-      // Structured JSON payload ready for the official app's IN TIME / OUT TIME & Attendance scanner
+      // 5. Real Scannable Attendance QR Code inside the gold white box
       const qrPayload = JSON.stringify({
         regId: s.registrationId,
         name: s.fullName,
@@ -750,33 +1250,6 @@
       ctx.closePath();
     }
 
-    function wrapText(ctx, text, x, y, maxW, lineH, maxLines) {
-      const words = String(text || '').split(/\s+/);
-      let line = '';
-      let count = 0;
-      for (const w of words) {
-        const test = line ? `${line} ${w}` : w;
-        if (ctx.measureText(test).width > maxW && line) {
-          count++;
-          if (count >= maxLines) {
-            ctx.fillText(line + '…', x, y);
-            return;
-          }
-          ctx.fillText(line, x, y);
-          line = w;
-          y += lineH;
-        } else {
-          line = test;
-        }
-      }
-      if (line) ctx.fillText(line, x, y);
-    }
-
-    function wrapTextCenter(ctx, text, cx, y, maxW, lineH, maxLines) {
-      ctx.textAlign = 'center';
-      wrapText(ctx, text, cx, y, maxW, lineH, maxLines);
-    }
-
     function drawQrOnCanvas(ctx, text, size, dark, light, ox, oy) {
       ctx.save();
       ctx.fillStyle = light;
@@ -808,20 +1281,28 @@
       const errEl = document.getElementById('formError');
       errEl.textContent = msg;
       errEl.classList.remove('hidden');
+      errEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function resetForm() {
       document.getElementById('sportsRegForm').reset();
       populateCollegeDropdown();
+      setEntryMode('sports');
       selectedIds.clear();
       photoDataUrl = '';
       receiptDataUrl = '';
+      receiptHashHex = '';
+      lastOcrText = '';
+      isTxnDuplicate = false;
+      aiVerdict = { status: 'UNVERIFIED', canSubmit: false, summary: '', blockReason: '' };
       lastConfirmedReg = null;
       document.getElementById('photoPreviewImg').classList.add('hidden');
       document.getElementById('photoBoxEmpty').classList.remove('hidden');
       document.getElementById('photoStatusText').textContent = 'Click to Upload Participant Photo';
       document.getElementById('receiptLabel').textContent = 'Upload payment screenshot (required)...';
       document.getElementById('receiptLabel').className = 'truncate';
+      document.getElementById('txnDupHint').classList.add('hidden');
+      document.getElementById('aiVerifyCard').classList.add('hidden');
       document.getElementById('successCard').classList.add('hidden');
       document.getElementById('sportsRegForm').classList.remove('hidden');
       renderSports();
