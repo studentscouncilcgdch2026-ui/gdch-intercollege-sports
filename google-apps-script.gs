@@ -63,7 +63,26 @@ function doGet(e) {
         for (let i = 0; i < values.length; i++) {
           const r = values[i];
           if (!r[0]) continue;
-          const photoUrl = String(r[14] || '');
+          // Auto-detect old 19-column rows (saved before 'Entry Type' column was added at index 9):
+          // In old rows, r[13] holds the Participant Photo Drive Link instead of r[14]!
+          const col13Str = String(r[13] || '').trim();
+          const col14Str = String(r[14] || '').trim();
+          const isLegacyShiftedRow = col13Str.indexOf('drive.google.com') !== -1 ||
+            (col13Str.indexOf('http') === 0 && col14Str.indexOf('drive.google.com') === -1);
+
+          const entryType = isLegacyShiftedRow ? 'Sports Participant' : String(r[9] || 'Participant');
+          const selectedSports = isLegacyShiftedRow ? String(r[9] || '') : String(r[10] || '');
+          const teamName = isLegacyShiftedRow ? String(r[10] || '') : String(r[11] || '');
+          const totalFee = isLegacyShiftedRow ? Number(r[11] || 0) : Number(r[12] || 0);
+          const transactionId = isLegacyShiftedRow ? String(r[12] || '') : col13Str;
+          const photoUrl = isLegacyShiftedRow ? col13Str : col14Str;
+          const receiptUrl = isLegacyShiftedRow ? col14Str : String(r[15] || '');
+          const aiStatus = isLegacyShiftedRow ? String(r[15] || '') : String(r[16] || '');
+          const aiDetails = isLegacyShiftedRow ? String(r[16] || '') : String(r[17] || '');
+          const status = isLegacyShiftedRow
+            ? String(r[18] || r[17] || 'PENDING VERIFICATION')
+            : String(r[19] || 'PENDING VERIFICATION');
+
           rows.push({
             rowNumber: i + 2,
             registrationId: String(r[0] || ''),
@@ -75,17 +94,17 @@ function doGet(e) {
             email: String(r[6] || ''),
             phone: String(r[7] || '').replace(/^'/, ''),
             collegeName: String(r[8] || ''),
-            entryType: String(r[9] || 'Participant'),
-            selectedSports: String(r[10] || ''),
-            teamName: String(r[11] || ''),
-            totalFee: Number(r[12] || 0),
-            transactionId: String(r[13] || ''),
+            entryType: entryType,
+            selectedSports: selectedSports,
+            teamName: teamName,
+            totalFee: isNaN(totalFee) ? 0 : totalFee,
+            transactionId: transactionId,
             photoUrl: photoUrl,
             photoFileId: extractDriveFileId_(photoUrl),
-            receiptUrl: String(r[15] || ''),
-            aiStatus: String(r[16] || ''),
-            aiDetails: String(r[17] || ''),
-            status: String(r[19] || 'PENDING VERIFICATION'),
+            receiptUrl: receiptUrl,
+            aiStatus: aiStatus,
+            aiDetails: aiDetails,
+            status: status,
           });
         }
       }

@@ -212,7 +212,7 @@
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Unable to load sheet data.');
 
-        allStudents = (data.registrations || []).reverse(); // newest first
+        allStudents = (data.registrations || []).map(normalizeStudentRow).reverse(); // newest first
         statusEl.textContent = `Synced live with Google Sheet • Updated ${new Date().toLocaleTimeString()}`;
         populateSportFilter();
         renderStudentList();
@@ -339,11 +339,43 @@
       document.getElementById('bulkPrintBtn').disabled = checkedIds.size === 0;
     }
 
+    function extractDriveIdClient(url) {
+      if (!url) return '';
+      const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : '';
+    }
+
+    // Auto-heals legacy shifted rows (where Participant Photo URL landed in transactionId)
+    function normalizeStudentRow(s) {
+      const txnStr = String(s.transactionId || '').trim();
+      const photoStr = String(s.photoUrl || '').trim();
+      if (txnStr.includes('drive.google.com') || (txnStr.startsWith('http') && !photoStr.includes('drive.google.com'))) {
+        const realPhotoUrl = txnStr;
+        const realReceiptUrl = photoStr.startsWith('http') ? photoStr : (s.receiptUrl || '');
+        const realFee = Number(s.teamName);
+        return {
+          ...s,
+          selectedSports: s.entryType && s.entryType !== 'Participant' ? s.entryType : (s.selectedSports || 'Sports Participant'),
+          teamName: s.selectedSports || '-',
+          totalFee: !isNaN(realFee) && realFee > 0 ? realFee : (Number(s.totalFee) || 0),
+          transactionId: s.totalFee !== null && s.totalFee !== undefined && String(s.totalFee) !== '0' ? String(s.totalFee) : '-',
+          photoUrl: realPhotoUrl,
+          photoFileId: extractDriveIdClient(realPhotoUrl),
+          receiptUrl: realReceiptUrl,
+        };
+      }
+      return {
+        ...s,
+        photoFileId: s.photoFileId || extractDriveIdClient(photoStr),
+      };
+    }
+
     async function fetchStudentPhotoImage(student) {
-      const fileId = student.photoFileId;
+      const fileId = student.photoFileId || extractDriveIdClient(student.photoUrl);
       if (!fileId) return null;
       if (photoCache[fileId]) return photoCache[fileId];
 
+      // 1. Primary: Fetch base64 Data URL via Apps Script (CORS-safe for PNG download!)
       try {
         const res = await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?action=photo&fileId=${encodeURIComponent(fileId)}`);
         const data = await res.json();
@@ -354,11 +386,23 @@
             im.onerror = () => resolve(null);
             im.src = data.dataUrl;
           });
-          if (img) photoCache[fileId] = img;
-          return img;
+          if (img) {
+            photoCache[fileId] = img;
+            return img;
+          }
         }
       } catch (_) {}
-      return null;
+
+      // 2. Fallback: Google Drive direct thumbnail URL
+      const fallbackImg = await new Promise(resolve => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w800`;
+      });
+      if (fallbackImg) photoCache[fileId] = fallbackImg;
+      return fallbackImg;
     }
 
     async function selectStudentForId(regId) {
