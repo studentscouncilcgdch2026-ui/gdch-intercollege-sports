@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roster &amp; Segregation Desk — திறன் '27 (THIRAN'27)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F3F6FB;
+      color: #0F172A;
+    }
+    h1, h2, h3, .font-display { font-family: 'Outfit', sans-serif; }
+    .font-mono-id { font-family: 'JetBrains Mono', monospace; }
+    .card-light {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+    }
+    .field-input {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      color: #0F172A;
+      border-radius: 0.75rem;
+      padding: 0.58rem 0.85rem;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: #1D4ED8;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- TOP ACCENT BAR -->
+  <div class="h-1.5 w-full bg-gradient-to-r from-[#0B2A8F] via-[#1D4ED8] to-[#D97706]"></div>
+
+  <!-- COMMITTEE PASSCODE GATE -->
+  <div id="authGate" class="min-h-[90vh] flex items-center justify-center px-4">
+    <div class="card-light rounded-3xl p-8 max-w-md w-full text-center space-y-5">
+      <div class="flex items-center justify-center gap-5">
+        <img src="./mgr-university-logo.png" alt="MGR University" class="w-16 h-16 object-contain" />
+        <img src="./college-logo.jpg" alt="GDCH Cuddalore" class="w-16 h-16 object-contain" />
+      </div>
+      <div>
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-[11px] font-extrabold text-amber-800 uppercase">
+          Organizing Committee Only
+        </span>
+        <h1 class="font-display text-2xl font-black text-[#0B2A8F] mt-2">THIRAN'27 Roster &amp; Segregation Desk</h1>
+        <p class="text-xs text-slate-500 mt-1">Enter Committee Passcode to view registered students, college-wise rosters &amp; download official PDFs.</p>
+      </div>
+      <form onsubmit="unlockDesk(event)" class="space-y-3 text-left">
+        <label class="block text-xs font-bold text-slate-700">Committee Passcode</label>
+        <input id="passcodeInput" type="password" required class="field-input text-center font-mono-id tracking-widest text-base" placeholder="Enter passcode..." autofocus />
+        <div id="authError" class="hidden text-xs font-bold text-red-600 text-center">Incorrect passcode. Please try again.</div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-sm font-extrabold transition shadow-md">
+          🔓 Unlock Roster Desk
+        </button>
+      </form>
+      <p class="text-[11px] text-slate-400">Government Dental College &amp; Hospital, Cuddalore Dt</p>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <div id="mainApp" class="hidden max-w-7xl mx-auto py-6 px-4 sm:px-6 space-y-5">
+
+    <!-- HEADER -->
+    <header class="card-light rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4 text-center lg:text-left">
+        <div class="flex items-center gap-2 shrink-0">
+          <img src="./mgr-university-logo.png" alt="MGR Logo" class="w-14 h-14 sm:w-16 sm:h-16 object-contain" />
+          <img src="./college-logo.jpg" alt="GDCH Logo" class="w-14 h-14 sm:w-16 sm:h-16 object-contain" />
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-2xl font-black text-[#0B2A8F] uppercase leading-tight">
+            THIRAN'27 — Roster &amp; Team Segregation Desk
+          </h1>
+          <p class="text-[11px] sm:text-xs font-bold text-[#991B1B] uppercase">
+            Government Dental College &amp; Hospital, Cuddalore Dt • Jan 29–31, 2027
+          </p>
+          <p id="syncStatusLabel" class="text-xs text-slate-500 mt-0.5">Connecting to Google Sheet...</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button onclick="fetchRegistrations()" class="px-4 py-2.5 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold transition shadow-sm">
+          ↻ Refresh Live Sheet
+        </button>
+        <button id="syncCleanSheetBtn" onclick="openSeparateCleanSheet()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
+          📊 Sync &amp; Open Clean Google Sheet
+        </button>
+        <a href="./id-cards.html" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition shadow-sm">
+          🪪 ID Card Desk
+        </a>
+        <a href="./index.html" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 transition">
+          ← Registration Form
+        </a>
+        <button onclick="lockDesk()" class="px-3 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200 transition">
+          🔒 Lock
+        </button>
+      </div>
+    </header>
+
+    <!-- LIVE SUMMARY KPI CARDS -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div class="card-light rounded-2xl p-4">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">Total Students</div>
+        <div id="kpiTotal" class="font-display text-2xl font-black text-[#0B2A8F] mt-0.5">0</div>
+      </div>
+      <div class="card-light rounded-2xl p-4">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">👨 Male</div>
+        <div id="kpiMale" class="font-display text-2xl font-black text-blue-700 mt-0.5">0</div>
+      </div>
+      <div class="card-light rounded-2xl p-4">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">👩 Female</div>
+        <div id="kpiFemale" class="font-display text-2xl font-black text-pink-700 mt-0.5">0</div>
+      </div>
+      <div class="card-light rounded-2xl p-4">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">🏫 Colleges</div>
+        <div id="kpiColleges" class="font-display text-2xl font-black text-emerald-700 mt-0.5">0</div>
+      </div>
+      <div class="card-light rounded-2xl p-4 col-span-2 sm:col-span-1">
+        <div class="text-[11px] font-bold text-slate-500 uppercase">✓ Approved</div>
+        <div id="kpiApproved" class="font-display text-2xl font-black text-amber-600 mt-0.5">0</div>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <div class="card-light rounded-2xl p-1.5 grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+      <button id="tabBtnAll" type="button" onclick="switchView('all')"
+        class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#0B2A8F] text-white shadow-sm">
+        📋 1. All Registered Students
+      </button>
+      <button id="tabBtnCollege" type="button" onclick="switchView('college')"
+        class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+        🏫 2. College-Wise List &amp; Verification PDF
+      </button>
+      <button id="tabBtnEvent" type="button" onclick="switchView('event')"
+        class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+        🏆 3. Event → Gender → College Teams PDF
+      </button>
+    </div>
+
+    <!-- VIEW 1: ALL REGISTERED STUDENTS -->
+    <section id="viewAll" class="card-light rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-[#0B2A8F]">Master Registered Students List</h2>
+          <p class="text-xs text-slate-500">Live list of all students registering on the website. Filter by college, gender, or event and export PDF/CSV.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="downloadMasterPdf()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition shadow-sm inline-flex items-center gap-1.5">
+            📄 Download Filtered PDF
+          </button>
+          <button onclick="downloadMasterCsv()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
+            ⬇ Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+        <input id="fSearch" oninput="renderAllTable()" class="field-input lg:col-span-4" placeholder="Search Name, THIRAN ID, Phone, College..." />
+        <select id="fCollege" onchange="renderAllTable()" class="field-input lg:col-span-3">
+          <option value="">All Colleges</option>
+        </select>
+        <select id="fGender" onchange="renderAllTable()" class="field-input lg:col-span-2">
+          <option value="">All Genders</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="fEvent" onchange="renderAllTable()" class="field-input lg:col-span-3">
+          <option value="">All Sports / Athletics</option>
+        </select>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-[#0B2A8F] text-white uppercase text-[11px]">
+            <tr>
+              <th class="py-3 px-3">#</th>
+              <th class="py-3 px-3">THIRAN ID</th>
+              <th class="py-3 px-3">Student Name</th>
+              <th class="py-3 px-3">Gender</th>
+              <th class="py-3 px-3">Designation</th>
+              <th class="py-3 px-3">College Name</th>
+              <th class="py-3 px-3">Events Participating</th>
+              <th class="py-3 px-3">Phone</th>
+              <th class="py-3 px-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="allStudentsTbody" class="divide-y divide-slate-200 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 2: COLLEGE-WISE SEPARATION & CROSS-VERIFICATION PDF -->
+    <section id="viewCollege" class="hidden space-y-4">
+      <div class="card-light rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-[#0B2A8F]">College-Wise Student Lists (Cross-Verification)</h2>
+          <p class="text-xs text-slate-500">Select any college to view its students and download a formal Verification PDF to send to that college's Sports Coordinator.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="downloadAllCollegesCombinedPdf()" class="px-4 py-2.5 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold transition shadow-sm">
+            📚 Download ALL Colleges PDF (1 College / Page)
+          </button>
+          <button onclick="downloadCollegeMatrixPdf()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition shadow-sm">
+            📊 Download College × Event Summary PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left 4 Cols: College Picker Cards -->
+        <aside class="lg:col-span-4 card-light rounded-3xl p-4 space-y-2.5 max-h-[680px] overflow-y-auto">
+          <div class="text-xs font-extrabold text-[#0B2A8F] uppercase px-1">Participating Colleges</div>
+          <div id="collegeCardsList" class="space-y-2"></div>
+        </aside>
+
+        <!-- Right 8 Cols: Selected College Roster & Download -->
+        <div class="lg:col-span-8 card-light rounded-3xl p-5 sm:p-6 space-y-4">
+          <div id="collegeDetailEmpty" class="py-16 text-center space-y-2 text-slate-500">
+            <div class="text-4xl">🏫</div>
+            <div class="text-sm font-bold text-slate-700">Select a College on the Left</div>
+            <p class="text-xs">View all registered students for that college and download their Cross-Verification PDF in 1 click.</p>
+          </div>
+
+          <div id="collegeDetailBox" class="hidden space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <h3 id="colDetailTitle" class="font-display text-lg font-black text-[#0B2A8F]"></h3>
+                <p id="colDetailMeta" class="text-xs text-slate-600 mt-0.5"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="colGenderFilter" onchange="renderSelectedCollege()" class="field-input !w-auto text-xs py-2">
+                  <option value="">All Genders</option>
+                  <option value="Male">Male Only</option>
+                  <option value="Female">Female Only</option>
+                </select>
+                <button onclick="downloadSelectedCollegePdf()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition shadow-sm">
+                  📄 Download College Verification PDF
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-800 text-white uppercase text-[11px]">
+                  <tr>
+                    <th class="py-2.5 px-3">#</th>
+                    <th class="py-2.5 px-3">THIRAN ID</th>
+                    <th class="py-2.5 px-3">Student Name</th>
+                    <th class="py-2.5 px-3">Gender</th>
+                    <th class="py-2.5 px-3">Year / Desig</th>
+                    <th class="py-2.5 px-3">Events Participating</th>
+                    <th class="py-2.5 px-3">Phone</th>
+                  </tr>
+                </thead>
+                <tbody id="colDetailTbody" class="divide-y divide-slate-200 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: EVENT -> GENDER -> COLLEGE TEAMS SEGREGATION -->
+    <section id="viewEvent" class="hidden space-y-4">
+      <div class="card-light rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-[#0B2A8F]">Event-Wise College Team Segregation</h2>
+            <p class="text-xs text-slate-500">Pick any Sport/Athletics event and Gender to view every College's team roster with THIRAN IDs — ready for Referees &amp; the Live Scorer App!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="downloadCurrentEventTeamsPdf()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition shadow-sm">
+              📄 Download Event Teams PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-6">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Select Sport / Athletics Event</label>
+            <select id="evSportSelect" onchange="onEventSegSelectChanged()" class="field-input"></select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Gender Category</label>
+            <select id="evGenderSelect" onchange="renderEventTeams()" class="field-input">
+              <option value="Male">👨 Men</option>
+              <option value="Female">👩 Women</option>
+              <option value="ALL">🏅 All / Mixed</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3 flex items-end">
+            <div id="evSummaryPill" class="w-full px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-extrabold text-[#0B2A8F] text-center">
+              0 Colleges • 0 Players
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="eventTeamsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl font-bold text-xs shadow-lg"></div>
+
+  <script>
+    const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzDq9YCUaC2K4rF7CnfAQopaUmpLbN_q3os3rn8C3WhqdtU5JNXytv_eXnU6IgTPzYEZg/exec';
+    const COMMITTEE_PASSCODES = ['THIRAN27', 'GDCH2027', 'ADMIN2027'];
+
+    // Official Rulebook Events + Max Squad Limit per College (where applicable)
+    const EVENTS_CATALOG = [
+      { key: 'Cricket', label: '🏏 Cricket', gender: 'male', maxPerCollege: 14 },
+      { key: 'Football', label: '⚽ Football', gender: 'male', maxPerCollege: 15 },
+      { key: 'Volleyball', label: '🏐 Volleyball', gender: 'both', maxPerCollege: 10 },
+      { key: 'Basketball', label: '🏀 Basketball', gender: 'both', maxPerCollege: 10 },
+      { key: 'Throwball', label: '🤾‍♀️ Throwball', gender: 'female', maxPerCollege: 12 },
+      { key: 'Badminton', label: '🏸 Badminton', gender: 'both', maxPerCollege: 6 },
+      { key: 'Futsal', label: '⚽ Futsal', gender: 'male', maxPerCollege: 8 },
+      { key: 'Kho-Kho', label: '🏃‍♀️ Kho-Kho', gender: 'female', maxPerCollege: 12 },
+      { key: 'Table Tennis', label: '🏓 Table Tennis', gender: 'both', maxPerCollege: 6 },
+      { key: 'Tennis', label: '🎾 Tennis', gender: 'both', maxPerCollege: 6 },
+      { key: 'Carrom', label: '🎯 Carrom', gender: 'both', maxPerCollege: 4 },
+      { key: 'Chess', label: '♟️ Chess', gender: 'both', maxPerCollege: 2 },
+      { key: 'Athletics: 100m', label: '🏃 Athletics: 100m', gender: 'both', maxPerCollege: 0 },
+      { key: 'Athletics: 400m', label: '🏃 Athletics: 400m', gender: 'both', maxPerCollege: 0 },
+      { key: 'Athletics: 800m', label: '🏃 Athletics: 800m', gender: 'female', maxPerCollege: 0 },
+      { key: 'Athletics: 1500m', label: '🏃 Athletics: 1500m', gender: 'male', maxPerCollege: 0 },
+      { key: 'Athletics: Long Jump', label: '📏 Athletics: Long Jump', gender: 'both', maxPerCollege: 0 },
+      { key: 'Athletics: Triple Jump', label: '📏 Athletics: Triple Jump', gender: 'both', maxPerCollege: 0 },
+      { key: 'Athletics: Shot Put', label: '🏋️ Athletics: Shot Put', gender: 'both', maxPerCollege: 0 },
+      { key: 'Athletics: Discus Throw', label: '🥏 Athletics: Discus Throw', gender: 'both', maxPerCollege: 0 },
+      { key: 'Athletics: Javelin Throw', label: '🎯 Athletics: Javelin Throw', gender: 'both', maxPerCollege: 0 },
+      { key: 'Athletics: High Jump', label: '🦘 Athletics: High Jump', gender: 'both', maxPerCollege: 0 },
+      { key: 'Athletics: 4×100m Relay', label: '🤝 Athletics: 4×100m Relay', gender: 'both', maxPerCollege: 4 },
+      { key: 'Athletics: 4×100m Relay (Mixed)', label: '🤝 Athletics: 4×100m Relay (Mixed)', gender: 'both', maxPerCollege: 4 },
+    ];
+
+    let allRegistrations = [];
+    let selectedCollegeName = '';
+    let currentView = 'all';
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl font-bold text-xs shadow-lg ${isError ? 'bg-red-600 text-white' : 'bg-[#0B2A8F] text-white'}`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function unlockDesk(evt) {
+      evt.preventDefault();
+      const code = document.getElementById('passcodeInput').value.trim().toUpperCase();
+      if (COMMITTEE_PASSCODES.includes(code)) {
+        sessionStorage.setItem('thiran27_roster_unlocked', '1');
+        document.getElementById('authGate').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        initDesk();
+      } else {
+        document.getElementById('authError').classList.remove('hidden');
+      }
+    }
+
+    function lockDesk() {
+      sessionStorage.removeItem('thiran27_roster_unlocked');
+      location.reload();
+    }
+
+    function normalizeEventToken(raw) {
+      return String(raw || '')
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, '')
+        .replace(/\((Men|Women|Men\s*&\s*Women|Men's|Women's)\)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function parseEventsList(str) {
+      if (Array.isArray(str)) {
+        return str.map(s => normalizeEventToken(typeof s === 'string' ? s : (s.title || ''))).filter(Boolean);
+      }
+      return String(str || '')
+        .split(',')
+        .map(s => normalizeEventToken(s))
+        .filter(Boolean);
+    }
+
+    function playerHasEvent(reg, eventKey) {
+      const target = normalizeEventToken(eventKey).toLowerCase();
+      const list = parseEventsList(reg.selectedSports);
+      return list.some(ev => {
+        const low = ev.toLowerCase();
+        if (low === target) return true;
+        // Careful not to mix "4x100m Relay" with "4x100m Relay (Mixed)"
+        if (target.includes('mixed')) return low.includes('mixed') && low.includes('relay');
+        if (target.includes('relay')) return low.includes('relay') && !low.includes('mixed');
+        if (target === 'tennis') return low === 'tennis' || (low.includes('tennis') && !low.includes('table'));
+        if (target === 'football') return low === 'football';
+        return low.includes(target);
+      });
+    }
+
+    function cleanDisplayEvents(reg) {
+      return parseEventsList(reg.selectedSports).join(', ') || '-';
+    }
+
+    function switchView(v) {
+      currentView = v;
+      ['all', 'college', 'event'].forEach(id => {
+        const sec = document.getElementById('view' + id.charAt(0).toUpperCase() + id.slice(1));
+        const btn = document.getElementById('tabBtn' + id.charAt(0).toUpperCase() + id.slice(1));
+        const on = id === v;
+        sec.classList.toggle('hidden', !on);
+        btn.className = on
+          ? 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition bg-[#0B2A8F] text-white shadow-sm'
+          : 'py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100';
+      });
+    }
+
+    function initDesk() {
+      // Populate event dropdowns
+      const evOpts = EVENTS_CATALOG.map(e => `<option value="${escapeHtml(e.key)}">${escapeHtml(e.label)}</option>`).join('');
+      document.getElementById('fEvent').innerHTML = `<option value="">All Sports / Athletics</option>` + evOpts;
+      document.getElementById('evSportSelect').innerHTML = evOpts;
+      fetchRegistrations();
+    }
+
+    async function fetchRegistrations() {
+      const statusEl = document.getElementById('syncStatusLabel');
+      statusEl.textContent = '⏳ Syncing live registrations from Google Sheet...';
+      try {
+        let rows = [];
+        // Try Google Sheet Web App first (works on GitHub Pages AND localhost)
+        try {
+          const res = await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?action=list&_t=${Date.now()}`);
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.registrations)) {
+            rows = data.registrations;
+          }
+        } catch (_) {}
+
+        // Fallback to local Admin Console API if running on localhost:4001 and sheet unavailable
+        if (rows.length === 0 && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          try {
+            const res = await fetch('/api/rosters/segregated');
+            const data = await res.json();
+            if (data && data.ok && Array.isArray(data.registrations)) {
+              rows = data.registrations;
+            }
+          } catch (_) {}
+        }
+
+        allRegistrations = rows.map(r => ({
+          registrationId: String(r.registrationId || '').trim(),
+          fullName: String(r.fullName || '').trim(),
+          designation: String(r.designation || 'Participant').trim(),
+          gender: String(r.gender || '').trim(),
+          collegeName: String(r.collegeName || '').trim(),
+          phone: String(r.phone || '').replace(/^'/, '').trim(),
+          email: String(r.email || '').trim(),
+          selectedSports: r.selectedSports || '',
+          teamName: String(r.teamName || '').trim(),
+          status: String(r.status || 'PENDING').trim(),
+          submittedAt: String(r.submittedAt || '').trim(),
+        }));
+
+        statusEl.textContent = `✓ Synced ${allRegistrations.length} registrations live • Updated ${new Date().toLocaleTimeString()}`;
+        refreshAllViews();
+      } catch (err) {
+        statusEl.textContent = '⚠ Could not reach Google Sheet: ' + err.message;
+        showToast('Sync error: ' + err.message, true);
+      }
+    }
+
+    function refreshAllViews() {
+      // KPIs
+      const total = allRegistrations.length;
+      const male = allRegistrations.filter(r => r.gender.toLowerCase() === 'male').length;
+      const female = allRegistrations.filter(r => r.gender.toLowerCase() === 'female').length;
+      const colleges = [...new Set(allRegistrations.map(r => r.collegeName).filter(Boolean))].sort();
+      const approved = allRegistrations.filter(r => /approved/i.test(r.status)).length;
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiMale').textContent = male;
+      document.getElementById('kpiFemale').textContent = female;
+      document.getElementById('kpiColleges').textContent = colleges.length;
+      document.getElementById('kpiApproved').textContent = approved;
+
+      // Populate college filter
+      const prevCol = document.getElementById('fCollege').value;
+      document.getElementById('fCollege').innerHTML = `<option value="">All Colleges (${colleges.length})</option>` +
+        colleges.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (colleges.includes(prevCol)) document.getElementById('fCollege').value = prevCol;
+
+      renderAllTable();
+      renderCollegeSidebar(colleges);
+      if (selectedCollegeName && colleges.includes(selectedCollegeName)) {
+        renderSelectedCollege();
+      } else if (colleges.length > 0 && !selectedCollegeName) {
+        selectCollege(colleges[0]);
+      }
+      onEventSegSelectChanged();
+    }
+
+    function getFilteredMasterRows() {
+      const q = document.getElementById('fSearch').value.trim().toLowerCase();
+      const col = document.getElementById('fCollege').value;
+      const gen = document.getElementById('fGender').value;
+      const ev = document.getElementById('fEvent').value;
+
+      return allRegistrations.filter(r => {
+        if (col && r.collegeName !== col) return false;
+        if (gen && r.gender.toLowerCase() !== gen.toLowerCase()) return false;
+        if (ev && !playerHasEvent(r, ev)) return false;
+        if (q) {
+          const hay = `${r.registrationId} ${r.fullName} ${r.collegeName} ${r.phone} ${cleanDisplayEvents(r)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAllTable() {
+      const rows = getFilteredMasterRows();
+      const tbody = document.getElementById('allStudentsTbody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400 font-semibold">No students match the selected filter.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((r, idx) => {
+        const isAppr = /approved/i.test(r.status);
+        const genCls = r.gender.toLowerCase() === 'male'
+          ? 'bg-blue-50 text-blue-700 border-blue-200'
+          : r.gender.toLowerCase() === 'female'
+            ? 'bg-pink-50 text-pink-700 border-pink-200'
+            : 'bg-slate-100 text-slate-700 border-slate-200';
+        return `
+          <tr class="hover:bg-blue-50/40">
+            <td class="py-2.5 px-3 text-slate-500 font-semibold">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-mono-id font-bold text-[#0B2A8F] whitespace-nowrap">${escapeHtml(r.registrationId)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(r.fullName)}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${genCls}">${escapeHtml(r.gender || '-')}</span></td>
+            <td class="py-2.5 px-3 text-slate-600">${escapeHtml(r.designation)}</td>
+            <td class="py-2.5 px-3 text-slate-800 font-medium">${escapeHtml(r.collegeName)}</td>
+            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(cleanDisplayEvents(r))}</td>
+            <td class="py-2.5 px-3 font-mono-id text-slate-600 whitespace-nowrap">${escapeHtml(r.phone)}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isAppr ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(r.status)}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCollegeSidebar(colleges) {
+      const box = document.getElementById('collegeCardsList');
+      if (colleges.length === 0) {
+        box.innerHTML = `<div class="text-xs text-slate-400 p-4 text-center">No colleges registered yet.</div>`;
+        return;
+      }
+      box.innerHTML = colleges.map(c => {
+        const list = allRegistrations.filter(r => r.collegeName === c);
+        const m = list.filter(r => r.gender.toLowerCase() === 'male').length;
+        const f = list.filter(r => r.gender.toLowerCase() === 'female').length;
+        const active = c === selectedCollegeName;
+        return `
+          <button type="button" onclick="selectCollege('${escapeHtml(c).replace(/'/g, "\\'")}')"
+            class="w-full text-left p-3 rounded-2xl border transition ${active ? 'bg-blue-50 border-[#0B2A8F] ring-1 ring-[#0B2A8F]' : 'bg-slate-50 border-slate-200 hover:bg-white hover:border-blue-300'}">
+            <div class="text-xs font-extrabold ${active ? 'text-[#0B2A8F]' : 'text-slate-800'} leading-snug">${escapeHtml(c)}</div>
+            <div class="flex items-center gap-2 mt-1.5 text-[10px] font-bold">
+              <span class="px-2 py-0.5 rounded-full bg-[#0B2A8F] text-white">${list.length} Total</span>
+              <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">👨 ${m}</span>
+              <span class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">👩 ${f}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCollege(name) {
+      selectedCollegeName = name;
+      const colleges = [...new Set(allRegistrations.map(r => r.collegeName).filter(Boolean))].sort();
+      renderCollegeSidebar(colleges);
+      renderSelectedCollege();
+    }
+
+    function getSelectedCollegeRows() {
+      const gen = document.getElementById('colGenderFilter').value;
+      return allRegistrations.filter(r =>
+        r.collegeName === selectedCollegeName &&
+        (!gen || r.gender.toLowerCase() === gen.toLowerCase())
+      );
+    }
+
+    function renderSelectedCollege() {
+      if (!selectedCollegeName) return;
+      document.getElementById('collegeDetailEmpty').classList.add('hidden');
+      document.getElementById('collegeDetailBox').classList.remove('hidden');
+
+      const rows = getSelectedCollegeRows();
+      const m = rows.filter(r => r.gender.toLowerCase() === 'male').length;
+      const f = rows.filter(r => r.gender.toLowerCase() === 'female').length;
+      document.getElementById('colDetailTitle').textContent = selectedCollegeName;
+      document.getElementById('colDetailMeta').textContent = `${rows.length} Registered Participants (👨 ${m} Male • 👩 ${f} Female)`;
+
+      const tbody = document.getElementById('colDetailTbody');
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 text-slate-500 font-semibold">${i + 1}</td>
+          <td class="py-2.5 px-3 font-mono-id font-bold text-[#0B2A8F] whitespace-nowrap">${escapeHtml(r.registrationId)}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(r.fullName)}</td>
+          <td class="py-2.5 px-3 font-semibold">${escapeHtml(r.gender)}</td>
+          <td class="py-2.5 px-3 text-slate-600">${escapeHtml(r.designation)}</td>
+          <td class="py-2.5 px-3 text-slate-700">${escapeHtml(cleanDisplayEvents(r))}</td>
+          <td class="py-2.5 px-3 font-mono-id text-slate-600 whitespace-nowrap">${escapeHtml(r.phone)}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="7" class="py-8 text-center text-slate-400">No students for this gender filter.</td></tr>`;
+    }
+
+    function onEventSegSelectChanged() {
+      const evKey = document.getElementById('evSportSelect').value;
+      const evObj = EVENTS_CATALOG.find(e => e.key === evKey);
+      const genSel = document.getElementById('evGenderSelect');
+      if (evObj) {
+        if (evObj.gender === 'male') genSel.value = 'Male';
+        else if (evObj.gender === 'female') genSel.value = 'Female';
+        else if (evKey.toLowerCase().includes('mixed')) genSel.value = 'ALL';
+      }
+      renderEventTeams();
+    }
+
+    function getSegregatedEventTeams() {
+      const evKey = document.getElementById('evSportSelect').value;
+      const gen = document.getElementById('evGenderSelect').value;
+      const evObj = EVENTS_CATALOG.find(e => e.key === evKey) || { key: evKey, label: evKey, maxPerCollege: 0 };
+
+      const matched = allRegistrations.filter(r => {
+        if (!playerHasEvent(r, evKey)) return false;
+        if (gen !== 'ALL' && r.gender.toLowerCase() !== gen.toLowerCase()) return false;
+        return true;
+      });
+
+      const byCollege = {};
+      matched.forEach(r => {
+        const col = r.collegeName || 'Unassigned College';
+        if (!byCollege[col]) byCollege[col] = [];
+        byCollege[col].push(r);
+      });
+
+      const teams = Object.keys(byCollege).sort().map(col => ({
+        collegeName: col,
+        players: byCollege[col],
+      }));
+
+      return { evObj, gen, teams, totalPlayers: matched.length };
+    }
+
+    function renderEventTeams() {
+      const { evObj, gen, teams, totalPlayers } = getSegregatedEventTeams();
+      document.getElementById('evSummaryPill').textContent = `${teams.length} College Team${teams.length === 1 ? '' : 's'} • ${totalPlayers} Player${totalPlayers === 1 ? '' : 's'}`;
+
+      const grid = document.getElementById('eventTeamsGrid');
+      if (teams.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 card-light rounded-3xl p-12 text-center text-slate-400 space-y-2">
+            <div class="text-4xl">🏅</div>
+            <div class="text-sm font-bold text-slate-600">No participants registered yet for ${escapeHtml(evObj.label)} (${gen === 'ALL' ? 'All / Mixed' : gen})</div>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = teams.map(t => {
+        const cap = evObj.maxPerCollege;
+        const overCap = cap > 0 && t.players.length > cap;
+        const capBadge = cap > 0
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${overCap ? 'bg-red-100 text-red-700 border border-red-300' : 'bg-emerald-100 text-emerald-800'}">${t.players.length} / ${cap} Max${overCap ? ' ⚠ Over Limit' : ''}</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-[#0B2A8F]">${t.players.length} Player${t.players.length === 1 ? '' : 's'}</span>`;
+
+        return `
+          <div class="card-light rounded-3xl p-5 space-y-3">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="font-display text-sm font-black text-[#0B2A8F] leading-snug">${escapeHtml(t.collegeName)}</h3>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(evObj.label)} • ${gen === 'ALL' ? 'Mixed / All' : (gen === 'Male' ? "Men's Team" : "Women's Team")}</div>
+              </div>
+              ${capBadge}
+            </div>
+            <div class="space-y-1.5">
+              ${t.players.map((p, i) => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                  <div class="min-w-0">
+                    <span class="text-slate-400 font-bold mr-1.5">${i + 1}.</span>
+                    <span class="font-bold text-slate-900">${escapeHtml(p.fullName)}</span>
+                    <span class="text-[10px] text-slate-500 ml-1">(${escapeHtml(p.designation)})</span>
+                  </div>
+                  <span class="font-mono-id text-[11px] font-bold text-[#0B2A8F] bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-200 shrink-0">${escapeHtml(p.registrationId)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // OFFICIAL PDF GENERATORS (jsPDF + AutoTable)
+    // =========================================================================
+    function addOfficialPdfHeader(doc, titleText, subtitleText) {
+      const pageW = doc.internal.pageSize.getWidth();
+      doc.setFillColor(11, 42, 143);
+      doc.rect(0, 0, pageW, 28, 'F');
+      doc.setFillColor(217, 119, 6);
+      doc.rect(0, 28, pageW, 1.5, 'F');
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.text('THE TAMIL NADU DR. M.G.R. MEDICAL UNIVERSITY, CHENNAI', pageW / 2, 7.5, { align: 'center' });
+      doc.setFontSize(12);
+      doc.text('GOVERNMENT DENTAL COLLEGE & HOSPITAL, CUDDALORE DT', pageW / 2, 14.5, { align: 'center' });
+      doc.setFontSize(9.5);
+      doc.setTextColor(253, 224, 71);
+      doc.text("THIRAN'27 — INTERDISCIPLINARY ZONAL MEET (EAST ZONE) • JAN 29–31, 2027", pageW / 2, 22, { align: 'center' });
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(11.5);
+      doc.setFont('helvetica', 'bold');
+      doc.text(titleText, 14, 37);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`${subtitleText}   |   Generated: ${new Date().toLocaleString()}`, 14, 42.5);
+    }
+
+    function addPdfFooters(doc) {
+      const pages = doc.internal.getNumberOfPages();
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      for (let i = 1; i <= pages; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text("THIRAN'27 Organizing Committee • GDCH Cuddalore (Annamalai Nagar, Chidambaram - 608 002)", 14, pageH - 8);
+        doc.text(`Page ${i} of ${pages}`, pageW - 14, pageH - 8, { align: 'right' });
+      }
+    }
+
+    function safeSlug(s) {
+      return String(s || 'Export').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 45);
+    }
+
+    function downloadMasterPdf() {
+      const rows = getFilteredMasterRows();
+      if (!rows.length) return showToast('No students to export.', true);
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      addOfficialPdfHeader(doc, "THIRAN'27 — Master Registered Participants Roster", `Total Participants: ${rows.length}`);
+
+      doc.autoTable({
+        startY: 46,
+        head: [['#', 'THIRAN ID', 'Student Name', 'Gender', 'Designation', 'College Name', 'Events Participating', 'Phone']],
+        body: rows.map((r, i) => [
+          i + 1,
+          r.registrationId,
+          r.fullName,
+          r.gender,
+          r.designation,
+          r.collegeName,
+          cleanDisplayEvents(r),
+          r.phone,
+        ]),
+        styles: { fontSize: 8, cellPadding: 2.2 },
+        headStyles: { fillColor: [11, 42, 143], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+      });
+      addPdfFooters(doc);
+      doc.save(`THIRAN27_Master_Students_${rows.length}.pdf`);
+      showToast('Master Roster PDF downloaded!');
+    }
+
+    function downloadMasterCsv() {
+      const rows = getFilteredMasterRows();
+      if (!rows.length) return showToast('No students to export.', true);
+      const header = ['THIRAN ID', 'Student Name', 'Gender', 'Designation', 'College Name', 'Events Participating', 'Phone', 'Status'];
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const lines = [header.map(esc).join(',')].concat(
+        rows.map(r => [r.registrationId, r.fullName, r.gender, r.designation, r.collegeName, cleanDisplayEvents(r), r.phone, r.status].map(esc).join(','))
+      );
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `THIRAN27_Registered_Students_${rows.length}.csv`;
+      a.click();
+      showToast('CSV exported!');
+    }
+
+    function downloadSelectedCollegePdf() {
+      if (!selectedCollegeName) return;
+      const rows = getSelectedCollegeRows();
+      if (!rows.length) return showToast('No students found for this college.', true);
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const m = rows.filter(r => r.gender.toLowerCase() === 'male').length;
+      const f = rows.filter(r => r.gender.toLowerCase() === 'female').length;
+
+      addOfficialPdfHeader(
+        doc,
+        `College Verification Roster: ${selectedCollegeName}`,
+        `Total Students: ${rows.length} (Male: ${m}, Female: ${f}) — For Cross-Verification by College Sports Coordinator`
+      );
+
+      doc.autoTable({
+        startY: 46,
+        head: [['#', 'THIRAN ID', 'Student Name', 'Gender', 'Designation', 'Events Participating', 'Phone', 'Coordinator Verify']],
+        body: rows.map((r, i) => [
+          i + 1,
+          r.registrationId,
+          r.fullName,
+          r.gender,
+          r.designation,
+          cleanDisplayEvents(r),
+          r.phone,
+          '',
+        ]),
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        headStyles: { fillColor: [11, 42, 143], textColor: 255, fontStyle: 'bold' },
+        columnStyles: { 1: { fontStyle: 'bold' }, 7: { cellWidth: 28 } },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+      });
+
+      const finalY = doc.lastAutoTable.finalY + 14;
+      if (finalY < 190) {
+        doc.setFontSize(9);
+        doc.setTextColor(15, 23, 42);
+        doc.text('Verified By (College Sports Secretary / Team Manager Signature & Seal): ____________________________________', 14, finalY);
+      }
+
+      addPdfFooters(doc);
+      doc.save(`THIRAN27_College_Roster_${safeSlug(selectedCollegeName)}.pdf`);
+      showToast('College Verification PDF downloaded!');
+    }
+
+    function downloadAllCollegesCombinedPdf() {
+      const colleges = [...new Set(allRegistrations.map(r => r.collegeName).filter(Boolean))].sort();
+      if (!colleges.length) return showToast('No colleges registered yet.', true);
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+      colleges.forEach((col, cIdx) => {
+        if (cIdx > 0) doc.addPage();
+        const rows = allRegistrations.filter(r => r.collegeName === col);
+        const m = rows.filter(r => r.gender.toLowerCase() === 'male').length;
+        const f = rows.filter(r => r.gender.toLowerCase() === 'female').length;
+        addOfficialPdfHeader(
+          doc,
+          `College Roster (${cIdx + 1}/${colleges.length}): ${col}`,
+          `Total Students: ${rows.length} (Male: ${m}, Female: ${f})`
+        );
+        doc.autoTable({
+          startY: 46,
+          head: [['#', 'THIRAN ID', 'Student Name', 'Gender', 'Designation', 'Events Participating', 'Phone', 'Verified']],
+          body: rows.map((r, i) => [i + 1, r.registrationId, r.fullName, r.gender, r.designation, cleanDisplayEvents(r), r.phone, '']),
+          styles: { fontSize: 8.5, cellPadding: 2.3 },
+          headStyles: { fillColor: [11, 42, 143], textColor: 255, fontStyle: 'bold' },
+          alternateRowStyles: { fillColor: [248, 250, 252] },
+        });
+      });
+
+      addPdfFooters(doc);
+      doc.save(`THIRAN27_All_Colleges_Verification_Rosters.pdf`);
+      showToast(`Combined PDF downloaded (${colleges.length} colleges)!`);
+    }
+
+    function downloadCurrentEventTeamsPdf() {
+      const { evObj, gen, teams, totalPlayers } = getSegregatedEventTeams();
+      if (!teams.length) return showToast('No teams registered for this event yet.', true);
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const genLabel = gen === 'ALL' ? 'Mixed / All' : (gen === 'Male' ? "Men's" : "Women's");
+
+      addOfficialPdfHeader(
+        doc,
+        `Event Team Rosters: ${evObj.key} (${genLabel})`,
+        `Total Colleges: ${teams.length}  •  Total Participants: ${totalPlayers}${evObj.maxPerCollege ? '  •  Rulebook Max/College: ' + evObj.maxPerCollege : ''}`
+      );
+
+      let cursorY = 46;
+      teams.forEach((team, tIdx) => {
+        if (cursorY > 245) {
+          doc.addPage();
+          addOfficialPdfHeader(doc, `Event Team Rosters: ${evObj.key} (${genLabel}) — Contd.`, `Total Colleges: ${teams.length}`);
+          cursorY = 46;
+        }
+        doc.setFillColor(239, 246, 255);
+        doc.rect(14, cursorY, 182, 8, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.setTextColor(11, 42, 143);
+        doc.text(`TEAM ${tIdx + 1}: ${team.collegeName}  (${team.players.length} Players)`, 17, cursorY + 5.5);
+
+        doc.autoTable({
+          startY: cursorY + 9,
+          head: [['#', 'THIRAN ID', 'Player Name', 'Designation', 'Phone', 'Sign / Playing']],
+          body: team.players.map((p, i) => [i + 1, p.registrationId, p.fullName, p.designation, p.phone, '']),
+          styles: { fontSize: 8.5, cellPadding: 2.2 },
+          headStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: 'bold' },
+          margin: { left: 14, right: 14 },
+        });
+        cursorY = doc.lastAutoTable.finalY + 7;
+      });
+
+      addPdfFooters(doc);
+      doc.save(`THIRAN27_${safeSlug(evObj.key)}_${safeSlug(genLabel)}_Teams.pdf`);
+      showToast('Event Teams PDF downloaded!');
+    }
+
+    function downloadCollegeMatrixPdf() {
+      const colleges = [...new Set(allRegistrations.map(r => r.collegeName).filter(Boolean))].sort();
+      if (!colleges.length) return showToast('No registrations yet.', true);
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      addOfficialPdfHeader(doc, "THIRAN'27 — College-Wise Participation Summary", `Total Colleges: ${colleges.length} • Total Students: ${allRegistrations.length}`);
+
+      const mainSports = ['Cricket', 'Football', 'Volleyball', 'Basketball', 'Throwball', 'Badminton', 'Futsal', 'Kho-Kho', 'Table Tennis', 'Tennis', 'Carrom', 'Chess'];
+      const head = ['College Name', 'Total', 'M / F', ...mainSports, 'Athletics'];
+      const body = colleges.map(col => {
+        const list = allRegistrations.filter(r => r.collegeName === col);
+        const m = list.filter(r => r.gender.toLowerCase() === 'male').length;
+        const f = list.filter(r => r.gender.toLowerCase() === 'female').length;
+        const counts = mainSports.map(sp => list.filter(r => playerHasEvent(r, sp)).length || '-');
+        const athCount = list.filter(r => parseEventsList(r.selectedSports).some(e => e.toLowerCase().includes('athletics'))).length || '-';
+        return [col, list.length, `${m}/${f}`, ...counts, athCount];
+      });
+
+      doc.autoTable({
+        startY: 46,
+        head: [head],
+        body,
+        styles: { fontSize: 7.2, cellPadding: 1.8, halign: 'center' },
+        columnStyles: { 0: { halign: 'left', cellWidth: 64, fontStyle: 'bold' } },
+        headStyles: { fillColor: [11, 42, 143], textColor: 255, fontStyle: 'bold' },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+      });
+      addPdfFooters(doc);
+      doc.save('THIRAN27_College_Sport_Summary_Matrix.pdf');
+      showToast('College × Event Summary Matrix PDF downloaded!');
+    }
+
+    async function openSeparateCleanSheet() {
+      const btn = document.getElementById('syncCleanSheetBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Syncing Clean Sheet...'; }
+      try {
+        const res = await fetch(`${GOOGLE_SHEET_WEBAPP_URL}?action=sync_clean_sheets&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.ok && data.spreadsheetUrl) {
+          showToast(`Synced ${data.count} participants to Separate Clean Google Sheet!`);
+          window.open(data.spreadsheetUrl, '_blank', 'noopener');
+        } else {
+          showToast('Redeploy the updated google-apps-script.gs to enable 1-click Clean Google Sheet sync.', true);
+        }
+      } catch (err) {
+        showToast('Could not sync Clean Google Sheet: ' + err.message, true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '📊 Sync & Open Clean Google Sheet'; }
+      }
+    }
+
+    // Auto-unlock if already unlocked in this tab OR opened from localhost Admin Console
+    if (sessionStorage.getItem('thiran27_roster_unlocked') === '1' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      document.getElementById('authGate').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      initDesk();
+    }
+  </script>
+</body>
+</html>

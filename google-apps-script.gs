@@ -21,6 +21,8 @@ const PHOTOS_FOLDER_NAME = 'Participant_Photos';
 const COLLEGE_IDS_FOLDER_NAME = 'College_ID_Cards';
 const GOVT_IDS_FOLDER_NAME = 'Government_IDs';
 const RECEIPTS_FOLDER_NAME = 'Payment_Receipts';
+const CLEAN_ROSTER_SPREADSHEET_NAME = "THIRAN'27 — Clean Segregated Rosters (Participants & College-Wise)";
+const CLEAN_SHEET_ID_PROP = 'THIRAN27_CLEAN_ROSTER_SPREADSHEET_ID';
 
 const HEADERS = [
   'Registration ID',
@@ -148,6 +150,17 @@ function doGet(e) {
         }
       }
       return jsonResponse({ ok: true, duplicate: duplicate });
+    }
+
+    // 4. Sync / Create Separate Clean Google Sheet (Participants + College-Wise + Event Teams)
+    if (action === 'sync_clean_sheets') {
+      const result = syncSeparateCleanSheets_();
+      return jsonResponse({
+        ok: true,
+        spreadsheetUrl: result.url,
+        spreadsheetId: result.id,
+        count: result.count,
+      });
     }
 
     return jsonResponse({
@@ -302,6 +315,15 @@ function doPost(e) {
       govtIdLink || 'Not Uploaded',
     ]);
 
+    // Auto-update Separate Clean Google Sheets (Participants + College-Wise + Event Teams)
+    let cleanSheetUrl = '';
+    try {
+      const syncRes = syncSeparateCleanSheets_();
+      cleanSheetUrl = syncRes.url || '';
+    } catch (_) {
+      // Never block registration if clean sheet sync takes extra time
+    }
+
     return jsonResponse({
       ok: true,
       registrationId: registrationId,
@@ -309,6 +331,7 @@ function doPost(e) {
       collegeIdLink: collegeIdLink,
       govtIdLink: govtIdLink,
       receiptLink: receiptLink,
+      cleanSheetUrl: cleanSheetUrl,
     });
   } catch (err) {
     return jsonResponse({
@@ -377,4 +400,247 @@ function jsonResponse(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+// =========================================================================
+// SEPARATE CLEAN GOOGLE SHEET AUTO-SEGREGATION
+// (Zero Payment / Aadhaar links — safe to share with Faculty & Coordinators!)
+// =========================================================================
+function onOpen() {
+  try {
+    SpreadsheetApp.getUi()
+      .createMenu("🏆 THIRAN'27 Tools")
+      .addItem('🔄 Sync Separate Clean Google Sheets Now', 'menuSyncSeparateCleanSheets')
+      .addItem('🔗 Show Separate Clean Sheet URL', 'menuShowCleanSheetUrl')
+      .addToUi();
+  } catch (_) {}
+}
+
+function menuSyncSeparateCleanSheets() {
+  const res = syncSeparateCleanSheets_();
+  SpreadsheetApp.getUi().alert(
+    "THIRAN'27 Separate Clean Google Sheet Synced!\n\n" +
+    'Total Participants Synced: ' + res.count + '\n' +
+    'Tabs Updated:\n' +
+    '1. 1_All_Participants (THIRAN ID | Student Name | College Name | Events)\n' +
+    '2. 2_College_Wise_List (Grouped by College)\n' +
+    '3. 3_Event_College_Teams (Grouped by Event -> Gender -> College)\n' +
+    '4. 4_College_Event_Counts (Summary Matrix)\n\n' +
+    'Open Sheet URL:\n' + res.url
+  );
+}
+
+function menuShowCleanSheetUrl() {
+  const ss = getOrCreateCleanRosterSpreadsheet_();
+  SpreadsheetApp.getUi().alert("Separate Clean Segregated Google Sheet URL:\n\n" + ss.getUrl());
+}
+
+function getOrCreateCleanRosterSpreadsheet_() {
+  const props = PropertiesService.getScriptProperties();
+  const savedId = props.getProperty(CLEAN_SHEET_ID_PROP);
+  if (savedId) {
+    try {
+      return SpreadsheetApp.openById(savedId);
+    } catch (_) {
+      // Recreate if deleted
+    }
+  }
+  const rootFolder = getOrCreateFolder_(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
+  const existing = rootFolder.getFilesByName(CLEAN_ROSTER_SPREADSHEET_NAME);
+  if (existing.hasNext()) {
+    const file = existing.next();
+    props.setProperty(CLEAN_SHEET_ID_PROP, file.getId());
+    return SpreadsheetApp.openById(file.getId());
+  }
+  const newSs = SpreadsheetApp.create(CLEAN_ROSTER_SPREADSHEET_NAME);
+  const file = DriveApp.getFileById(newSs.getId());
+  rootFolder.addFile(file);
+  try {
+    DriveApp.getRootFolder().removeFile(file);
+  } catch (_) {}
+  props.setProperty(CLEAN_SHEET_ID_PROP, newSs.getId());
+  return newSs;
+}
+
+function cleanEventToken_(raw) {
+  return String(raw || '')
+    .replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '')
+    .replace(/[\u2600-\u27BF\uFE0F\u200D]/g, '')
+    .replace(/\((Men|Women|Men\s*&\s*Women|Men's|Women's)\)/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function readNormalizedRegistrations_() {
+  const sheet = getOrCreateSheet_();
+  const lastRow = sheet.getLastRow();
+  const list = [];
+  if (lastRow < 2) return list;
+
+  const numCols = Math.max(HEADERS.length, sheet.getLastColumn());
+  const values = sheet.getRange(2, 1, lastRow - 1, numCols).getValues();
+  for (let i = 0; i < values.length; i++) {
+    const r = values[i];
+    if (!r[0]) continue;
+    const col13Str = String(r[13] || '').trim();
+    const col14Str = String(r[14] || '').trim();
+    const isLegacyShiftedRow = col13Str.indexOf('drive.google.com') !== -1 ||
+      (col13Str.indexOf('http') === 0 && col14Str.indexOf('drive.google.com') === -1);
+
+    const rawSports = isLegacyShiftedRow ? String(r[9] || '') : String(r[10] || '');
+    const events = rawSports.split(',').map(cleanEventToken_).filter(Boolean);
+    const status = isLegacyShiftedRow
+      ? String(r[18] || r[17] || 'PENDING')
+      : String(r[19] || 'PENDING');
+
+    list.push({
+      regId: String(r[0] || '').trim(),
+      fullName: String(r[2] || '').trim(),
+      designation: String(r[3] || 'Participant').trim(),
+      gender: String(r[5] || '').trim(),
+      phone: String(r[7] || '').replace(/^'/, '').trim(),
+      collegeName: String(r[8] || '').trim(),
+      events: events,
+      eventsStr: events.join(', '),
+      status: status,
+    });
+  }
+  return list;
+}
+
+function getOrResetCleanTab_(ss, tabName) {
+  let sh = ss.getSheetByName(tabName);
+  if (!sh) sh = ss.insertSheet(tabName);
+  sh.clear();
+  return sh;
+}
+
+function styleHeaderRow_(sh, numCols, bgHex) {
+  const rng = sh.getRange(1, 1, 1, numCols);
+  rng.setFontWeight('bold');
+  rng.setBackground(bgHex || '#0B2A8F');
+  rng.setFontColor('#FFFFFF');
+  sh.setFrozenRows(1);
+}
+
+function syncSeparateCleanSheets_() {
+  const rows = readNormalizedRegistrations_();
+  const cleanSs = getOrCreateCleanRosterSpreadsheet_();
+
+  // TAB 1: 1_All_Participants (Exact requested order: THIRAN ID | Student Name | College Name | Event(s) Participating)
+  const sh1 = getOrResetCleanTab_(cleanSs, '1_All_Participants');
+  const h1 = ['THIRAN ID', 'Student Name', 'College Name', 'Events Participating', 'Gender', 'Designation', 'Status'];
+  const d1 = [h1];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    d1.push([r.regId, r.fullName, r.collegeName, r.eventsStr, r.gender, r.designation, r.status]);
+  }
+  sh1.getRange(1, 1, d1.length, h1.length).setValues(d1);
+  styleHeaderRow_(sh1, h1.length, '#0B2A8F');
+
+  // TAB 2: 2_College_Wise_List (Grouped cleanly by College Name)
+  const sh2 = getOrResetCleanTab_(cleanSs, '2_College_Wise_List');
+  const h2 = ['College Name', 'THIRAN ID', 'Student Name', 'Gender', 'Designation', 'Events Participating', 'Phone'];
+  const byCollege = {};
+  for (let i = 0; i < rows.length; i++) {
+    const col = rows[i].collegeName || 'Unassigned College';
+    if (!byCollege[col]) byCollege[col] = [];
+    byCollege[col].push(rows[i]);
+  }
+  const collegeNames = Object.keys(byCollege).sort();
+  const d2 = [h2];
+  const collegeDividerRows = [];
+  for (let c = 0; c < collegeNames.length; c++) {
+    const col = collegeNames[c];
+    const members = byCollege[col];
+    collegeDividerRows.push(d2.length + 1);
+    d2.push(['🏫 ' + col + ' (' + members.length + ' Students)', '', '', '', '', '', '']);
+    for (let m = 0; m < members.length; m++) {
+      const p = members[m];
+      d2.push([col, p.regId, p.fullName, p.gender, p.designation, p.eventsStr, "'" + p.phone]);
+    }
+  }
+  sh2.getRange(1, 1, d2.length, h2.length).setValues(d2);
+  styleHeaderRow_(sh2, h2.length, '#0B2A8F');
+  for (let k = 0; k < collegeDividerRows.length; k++) {
+    const divRng = sh2.getRange(collegeDividerRows[k], 1, 1, h2.length);
+    divRng.setBackground('#DBEAFE');
+    divRng.setFontWeight('bold');
+    divRng.setFontColor('#0B2A8F');
+  }
+
+  // TAB 3: 3_Event_College_Teams (Event -> Gender -> College -> Team Members with THIRAN IDs)
+  const sh3 = getOrResetCleanTab_(cleanSs, '3_Event_College_Teams');
+  const h3 = ['Event', 'Gender', 'College Name', 'THIRAN ID', 'Student Name', 'Designation', 'Phone'];
+  const eventBuckets = {};
+  for (let i = 0; i < rows.length; i++) {
+    const p = rows[i];
+    for (let j = 0; j < p.events.length; j++) {
+      const ev = p.events[j];
+      const genBucket = ev.toLowerCase().indexOf('mixed') !== -1 ? 'Mixed' : (p.gender || 'Open');
+      const key = ev + '|||' + genBucket + '|||' + p.collegeName;
+      if (!eventBuckets[key]) eventBuckets[key] = [];
+      eventBuckets[key].push(p);
+    }
+  }
+  const bucketKeys = Object.keys(eventBuckets).sort();
+  const d3 = [h3];
+  for (let b = 0; b < bucketKeys.length; b++) {
+    const parts = bucketKeys[b].split('|||');
+    const ev = parts[0], gen = parts[1], col = parts[2];
+    const team = eventBuckets[bucketKeys[b]];
+    for (let t = 0; t < team.length; t++) {
+      const p = team[t];
+      d3.push([ev, gen, col, p.regId, p.fullName, p.designation, "'" + p.phone]);
+    }
+  }
+  sh3.getRange(1, 1, d3.length, h3.length).setValues(d3);
+  styleHeaderRow_(sh3, h3.length, '#0B2A8F');
+
+  // TAB 4: 4_College_Event_Counts (Summary Matrix)
+  const sh4 = getOrResetCleanTab_(cleanSs, '4_College_Event_Counts');
+  const matrixSports = ['Cricket', 'Football', 'Volleyball', 'Basketball', 'Throwball', 'Badminton', 'Futsal', 'Kho-Kho', 'Table Tennis', 'Tennis', 'Carrom', 'Chess'];
+  const h4 = ['College Name', 'Total', 'Male', 'Female'].concat(matrixSports).concat(['Athletics']);
+  const d4 = [h4];
+  for (let c = 0; c < collegeNames.length; c++) {
+    const col = collegeNames[c];
+    const list = byCollege[col];
+    let mc = 0, fc = 0, ath = 0;
+    const spCounts = [];
+    for (let s = 0; s < matrixSports.length; s++) spCounts.push(0);
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (p.gender.toLowerCase() === 'male') mc++;
+      if (p.gender.toLowerCase() === 'female') fc++;
+      let hasAth = false;
+      for (let j = 0; j < p.events.length; j++) {
+        const low = p.events[j].toLowerCase();
+        if (low.indexOf('athletics') !== -1) hasAth = true;
+        for (let s = 0; s < matrixSports.length; s++) {
+          const target = matrixSports[s].toLowerCase();
+          if (target === 'tennis') {
+            if (low === 'tennis' || (low.indexOf('tennis') !== -1 && low.indexOf('table') === -1)) spCounts[s]++;
+          } else if (low.indexOf(target) !== -1) {
+            spCounts[s]++;
+          }
+        }
+      }
+      if (hasAth) ath++;
+    }
+    d4.push([col, list.length, mc, fc].concat(spCounts).concat([ath]));
+  }
+  sh4.getRange(1, 1, d4.length, h4.length).setValues(d4);
+  styleHeaderRow_(sh4, h4.length, '#0B2A8F');
+
+  // Remove default empty "Sheet1" if present
+  const defSheet = cleanSs.getSheetByName('Sheet1');
+  if (defSheet && cleanSs.getSheets().length > 1) {
+    try { cleanSs.deleteSheet(defSheet); } catch (_) {}
+  }
+
+  return {
+    id: cleanSs.getId(),
+    url: cleanSs.getUrl(),
+    count: rows.length,
+  };
 }
