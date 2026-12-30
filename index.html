@@ -117,14 +117,19 @@
 
   <div class="max-w-3xl mx-auto py-7 px-4 sm:px-6 space-y-5">
 
-    <!-- OFFICIAL COLLEGE HEADER WITH LOGO + TYPED TAMIL திறன் '27 + DATES -->
+    <!-- OFFICIAL COLLEGE HEADER WITH HD+ MGR UNIVERSITY LOGO + GDCH LOGO + TAMIL திறன் '27 + DATES -->
     <header class="card-light rounded-3xl p-6 sm:p-8 text-center space-y-3">
-      <div class="flex justify-center">
+      <div class="flex items-center justify-center gap-6 sm:gap-10">
+        <img src="./mgr-university-logo.png" alt="The Tamil Nadu Dr. M.G.R. Medical University Logo"
+          class="w-24 h-24 sm:w-28 sm:h-28 object-contain" />
         <img src="./college-logo.jpg" alt="Government Dental College and Hospital Logo"
-          class="w-28 h-28 sm:w-32 sm:h-32 object-contain" />
+          class="w-24 h-24 sm:w-28 sm:h-28 object-contain" />
       </div>
 
       <div class="space-y-1">
+        <p class="text-[10px] sm:text-xs font-extrabold tracking-[0.12em] text-slate-600 uppercase">
+          The Tamil Nadu Dr. M.G.R. Medical University, Chennai
+        </p>
         <h1 class="font-display text-xl sm:text-3xl font-black tracking-wide text-[#0B2A8F] uppercase leading-tight">
           Government Dental College &amp; Hospital, Cuddalore Dt
         </h1>
@@ -133,16 +138,16 @@
         </p>
       </div>
 
-      <!-- TYPED TAMIL திறன் '27 + INTER-COLLEGE SPORTS FEST + DATES -->
+      <!-- TYPED TAMIL திறன் '27 + INTERDISCIPLINARY ZONAL MEET + DATES -->
       <div class="pt-2 border-t border-slate-100 space-y-1.5">
         <div>
           <span class="thiran-tamil-title text-4xl sm:text-5xl px-2">திறன் '27</span>
         </div>
         <div class="text-xs sm:text-sm font-extrabold tracking-wider text-[#0B2A8F] uppercase">
-          THIRAN'27 — Inter-College Annual Sports Meet
+          THIRAN'27 — Interdisciplinary Zonal Meet (East Zone)
         </div>
         <div class="text-[11px] sm:text-xs italic font-semibold text-amber-700">
-          Play &nbsp;•&nbsp; Compete &nbsp;•&nbsp; Celebrate
+          Unleash the Spirit, Conquer the Arena &nbsp;•&nbsp; Play &nbsp;•&nbsp; Compete &nbsp;•&nbsp; Conquer
         </div>
         <!-- ATTRACTIVE 3-DAY FESTIVAL DATE BADGE -->
         <div class="pt-2.5 flex justify-center">
@@ -188,7 +193,7 @@
       </button>
       <button id="tabBtnEvents" type="button" onclick="switchTab('events')"
         class="py-3 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-        Sports Events &amp; Fees
+        Sports Events &amp; Rulebook
       </button>
     </div>
 
@@ -302,66 +307,65 @@
           </div>
         </div>
 
-        <!-- 2. ENTRY PASS & SPORTS EVENTS SECOND -->
+        <!-- 2. COMMON REGISTRATION & ALL 13 SPORTS EVENTS -->
         <div class="space-y-4 pt-2">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
             <div class="flex items-center gap-2.5">
               <span
                 class="w-7 h-7 rounded-lg bg-[#0B2A8F] text-white text-xs font-extrabold flex items-center justify-center">2</span>
               <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-[#0B2A8F]">
-                Entry Pass &amp; Sports Events <span class="text-red-600">*</span>
+                Select Sports Events (Common Registration) <span class="text-red-600">*</span>
               </h2>
             </div>
             <span id="selectedSportsFeeBadge"
               class="font-mono-id px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-xs font-bold text-amber-800">
-              Total Fee: ₹200
+              Common Fee: ₹400
             </span>
           </div>
 
-          <!-- MANDATORY MINIMUM ENTRY PASS CHOICE (SO NOBODY ENTERS FREE JUST TO WATCH) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button type="button" id="btnModeSports" onclick="setEntryMode('sports')"
-              class="text-left p-3.5 rounded-2xl border-2 border-[#0B2A8F] bg-blue-50/70 transition">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-[#0B2A8F]">🏆 Participant + Sports Events</span>
-                <span
-                  class="font-mono-id text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Base
-                  ₹200 + Events</span>
-              </div>
-              <p class="text-[11px] text-slate-600 mt-1">Mandatory entry pass (₹200) plus the sports event(s) you select
-                below.</p>
-            </button>
-
-            <button type="button" id="btnModeEntryOnly" onclick="setEntryMode('entry_only')"
-              class="text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 transition">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-slate-800">🎟️ Entry Pass Only (Attendee / Viewer)</span>
-                <span class="font-mono-id text-[11px] font-bold text-[#0B2A8F] bg-blue-50 px-2 py-0.5 rounded-full">₹200
-                  Min Fee</span>
-              </div>
-              <p class="text-[11px] text-slate-500 mt-1">Not competing in sports? Pay the mandatory ₹200 minimum entry
-                fee to attend.</p>
-            </button>
+          <!-- COMMON FEE & RULEBOOK GUIDELINES BANNER -->
+          <div class="rounded-2xl bg-blue-50/80 border border-blue-200 p-4 space-y-1.5 text-xs text-slate-700">
+            <div class="font-extrabold text-[#0B2A8F] flex flex-wrap items-center justify-between gap-2">
+              <span>🎟️ Single Common Registration Fee: ₹400 per Participant</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">No Separate Event Fees</span>
+            </div>
+            <ul class="list-disc pl-4 space-y-1 text-[11.5px] text-slate-600">
+              <li><strong>Original College ID Card (hard copy) &amp; Government-issued ID</strong> are mandatory at registration &amp; reporting.</li>
+              <li>You may participate in multiple sports — <strong>inform respective sports in-charges in advance</strong> to coordinate schedules.</li>
+              <li><strong>Athletics Limit:</strong> Maximum <strong>3 individual</strong> track/field events per participant (<strong>4×100m Relay is NOT counted</strong> in the 3-event limit).</li>
+            </ul>
           </div>
 
-          <!-- SPORTS SELECTION GRID (SHOWN IN SPORTS MODE) -->
-          <div id="sportsPickerBlock" class="space-y-3">
-            <div class="text-xs font-bold text-slate-600">Select one or more sports events to compete in:</div>
-            <div id="sportChipsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <!-- TEAM & INDOOR SPORTS (12 SPORTS) -->
+          <div id="sportsPickerBlock" class="space-y-4">
+            <div class="space-y-2">
+              <div class="text-xs font-extrabold text-[#0B2A8F] uppercase tracking-wide">Team, Court &amp; Indoor Sports (Select all you are competing in):</div>
+              <div id="sportChipsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <!-- ATHLETICS TRACK & FIELD (WITH LIVE MAX-3 INDIVIDUAL LIMIT!) -->
+            <div class="space-y-2 pt-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-extrabold text-[#0B2A8F] uppercase tracking-wide">🏃 Athletics — Track &amp; Field:</div>
+                <span id="athLimitCounter" class="font-mono-id text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                  Individual Athletics: 0 / 3 Max (Relays Unlimited)
+                </span>
+              </div>
+              <div id="athleticsChipsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
 
             <!-- OPTIONAL TEAM NAME (ONLY IF TEAM SPORT SELECTED) -->
             <div id="teamNameRow" class="hidden pt-1 space-y-1.5">
-              <label class="block text-xs font-bold text-slate-700">Team Name (Optional — for team sports)</label>
-              <input id="regTeamName" class="field-input" placeholder="Enter your team name" />
+              <label class="block text-xs font-bold text-slate-700">Team Name (Optional — for team sports; 1 team per college allowed)</label>
+              <input id="regTeamName" class="field-input" placeholder="Enter your college team name" />
             </div>
           </div>
 
-          <!-- TRANSPARENT FEE BREAKDOWN BAR -->
+          <!-- TRANSPARENT FLAT FEE BAR -->
           <div id="feeSummaryBar"
             class="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2">
-            <span id="feeBreakdownText" class="text-slate-600 font-medium">Mandatory Entry Fee: ₹200</span>
-            <span id="feeGrandTotalText" class="font-mono-id font-extrabold text-sm text-[#0B2A8F]">Total Payable:
-              ₹200</span>
+            <span id="feeBreakdownText" class="text-slate-600 font-medium">Common Registration Fee (All Selected Events Included): ₹400</span>
+            <span id="feeGrandTotalText" class="font-mono-id font-extrabold text-sm text-[#0B2A8F]">Total Payable: ₹400</span>
           </div>
         </div>
 
@@ -474,13 +478,12 @@
       </div>
     </main>
 
-    <!-- TAB 2: SIMPLE SPORTS EVENTS & FEES LIST -->
+    <!-- TAB 2: OFFICIAL 13 SPORTS EVENTS & RULEBOOK -->
     <section id="tabEvents" class="hidden card-light rounded-3xl p-6 sm:p-7 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
         <div>
-          <h2 class="font-display text-xl font-black text-[#0B2A8F]">திறன் '27 — Sports Events &amp; Fees</h2>
-          <p class="text-xs text-slate-500">Mandatory Minimum Entry Fee: <strong>₹200</strong> per attendee. Sports
-            event fees below are added on top.</p>
+          <h2 class="font-display text-xl font-black text-[#0B2A8F]">திறன் '27 — Official 13 Sports &amp; Rulebook</h2>
+          <p class="text-xs text-slate-500">Single Common Registration Fee: <strong>₹400</strong> per participant (covers all selected sports). Original College ID &amp; Govt ID mandatory.</p>
         </div>
         <button type="button" onclick="switchTab('register')"
           class="px-4 py-2 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold transition">
@@ -501,8 +504,10 @@
     // =========================================================================
     const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzDq9YCUaC2K4rF7CnfAQopaUmpLbN_q3os3rn8C3WhqdtU5JNXytv_eXnU6IgTPzYEZg/exec';
 
-    // Mandatory Minimum Entry Fee (applies to ALL attendees, including Entry Pass Only!)
-    const BASE_ENTRY_FEE = 200;
+    // Single Flat Common Registration Fee (Covers all selected sports — no separate fees!)
+    const COMMON_REGISTRATION_FEE = 400;
+    const BASE_ENTRY_FEE = COMMON_REGISTRATION_FEE;
+    const MAX_INDIVIDUAL_ATHLETICS = 3;
 
     // Participating Colleges List (Dental kept as-is; all other categories sorted A-Z)
     const COLLEGE_LIST = [
@@ -535,20 +540,35 @@
       { code: '18', group: 'PHYSIOTHERAPY COLLEGES', name: 'Sir Isaac Newton College of Physiotherapy, Pappakovil, Nagapattinam' },
     ];
 
-    // Placeholder Sports Events & Fees (update once confirmed by staff)
+    // Official 13 Rulebook Sports (All included under Flat ₹400 Common Registration Fee!)
     const FALLBACK_SPORTS = [
-      { id: 'spt_cricket_m', title: 'Inter-College Cricket', genderCategory: "Men's", format: 'Team (11 + 4 Subs)', isTeamSport: true, fee: 1500, feeUnit: 'per team', hallOrVenue: 'Main Cricket Ground' },
-      { id: 'spt_football_m', title: '7-A-Side Football', genderCategory: "Men's", format: 'Team (7 + 3 Subs)', isTeamSport: true, fee: 1200, feeUnit: 'per team', hallOrVenue: 'Campus Turf Arena' },
-      { id: 'spt_basketball_mw', title: 'Basketball Championship', genderCategory: "Men's & Women's", format: 'Team (5 + 3 Subs)', isTeamSport: true, fee: 1000, feeUnit: 'per team', hallOrVenue: 'Basketball Court' },
-      { id: 'spt_volleyball_mw', title: 'Volleyball Knockout', genderCategory: "Men's & Women's", format: 'Team (6 + 3 Subs)', isTeamSport: true, fee: 900, feeUnit: 'per team', hallOrVenue: 'Sports Complex Court A' },
-      { id: 'spt_throwball_w', title: 'Throwball Tournament', genderCategory: "Women's", format: 'Team (7 + 3 Subs)', isTeamSport: true, fee: 800, feeUnit: 'per team', hallOrVenue: 'Sports Complex Court B' },
-      { id: 'spt_kabaddi_m', title: 'Kabaddi Inter-College', genderCategory: "Men's", format: 'Team (7 + 3 Subs)', isTeamSport: true, fee: 900, feeUnit: 'per team', hallOrVenue: 'Kabaddi Mat Arena' },
-      { id: 'spt_khokho_mw', title: 'Kho-Kho Tournament', genderCategory: "Men's & Women's", format: 'Team (9 + 3 Subs)', isTeamSport: true, fee: 800, feeUnit: 'per team', hallOrVenue: 'Kho-Kho Ground' },
-      { id: 'spt_badminton_mw', title: 'Badminton (Singles & Doubles)', genderCategory: "Men's & Women's", format: 'Solo / Pair', isTeamSport: false, fee: 300, feeUnit: 'per entry', hallOrVenue: 'Indoor Shuttle Hall' },
-      { id: 'spt_tt_mw', title: 'Table Tennis Singles', genderCategory: "Men's & Women's", format: 'Individual', isTeamSport: false, fee: 250, feeUnit: 'per player', hallOrVenue: 'Recreation Hall' },
-      { id: 'spt_carrom_mw', title: 'Carrom (Singles & Doubles)', genderCategory: "Men's & Women's", format: 'Solo / Pair', isTeamSport: false, fee: 200, feeUnit: 'per entry', hallOrVenue: 'Indoor Hall B' },
-      { id: 'spt_athletics_mw', title: 'Athletics (Track Meters, Long Jump & Shot Put)', genderCategory: "Men's & Women's", format: 'Individual / Relay', isTeamSport: false, fee: 200, feeUnit: 'per athlete', hallOrVenue: 'Athletics Track & Field' },
-      { id: 'spt_chess_open', title: 'Chess Open', genderCategory: 'Open', format: 'Individual', isTeamSport: false, fee: 200, feeUnit: 'per player', hallOrVenue: 'Seminar Hall B' },
+      { id: 'spt_cricket_m', title: '🏏 Cricket (Men)', genderCategory: "Men's", format: '8 Ov (KO) / 10 Ov (SF & Final) • 11–14 Players • White Jersey', isTeamSport: true, fee: 0, hallOrVenue: 'Main Cricket Ground' },
+      { id: 'spt_football_m', title: '⚽ Football (Men)', genderCategory: "Men's", format: '15-5-15 mins • Max 15 Players • Penalties', isTeamSport: true, fee: 0, hallOrVenue: 'Football Ground' },
+      { id: 'spt_volleyball_mw', title: '🏐 Volleyball (Men & Women)', genderCategory: "Men's & Women's", format: '1×30 pts (KO) / 3×15 (SF & Final) • 6+4', isTeamSport: true, fee: 0, hallOrVenue: 'Volleyball Court' },
+      { id: 'spt_basketball_mw', title: '🏀 Basketball (Men & Women)', genderCategory: "Men's & Women's", format: '4 Quarters × 8 mins • Max 10 Players', isTeamSport: true, fee: 0, hallOrVenue: 'Basketball Court' },
+      { id: 'spt_throwball_w', title: '🤾‍♀️ Throwball (Women)', genderCategory: "Women's", format: '1×25 pts (KO) / 3×15 (SF & Final) • 9+3', isTeamSport: true, fee: 0, hallOrVenue: 'Throwball Court' },
+      { id: 'spt_badminton_mw', title: '🏸 Badminton (Men & Women)', genderCategory: "Men's & Women's", format: 'Team (2S + 1D) • 15/21 pts • MAVIS 350 • Non-marking shoes', isTeamSport: true, fee: 0, hallOrVenue: 'Indoor Shuttle Hall' },
+      { id: 'spt_futsal_m', title: '⚽ Futsal (Men)', genderCategory: "Men's", format: '7-3-7 mins • 5+3 Rolling Subs • Penalties', isTeamSport: true, fee: 0, hallOrVenue: 'Campus Futsal Turf' },
+      { id: 'spt_khokho_w', title: '🏃‍♀️ Kho-Kho (Women)', genderCategory: "Women's", format: '2 Innings • 5-2-5 min Turns • 9+3 Players', isTeamSport: true, fee: 0, hallOrVenue: 'Kho-Kho Ground' },
+      { id: 'spt_tt_mw', title: '🏓 Table Tennis (Men & Women)', genderCategory: "Men's & Women's", format: 'Singles & Doubles • 3×11 (KO) / 5×11 (SF & Final)', isTeamSport: false, fee: 0, hallOrVenue: 'Recreation Hall' },
+      { id: 'spt_tennis_mw', title: '🎾 Tennis (Men & Women)', genderCategory: "Men's & Women's", format: 'Singles & Doubles • Best of 7/11 Games • 1-Pt Deuce', isTeamSport: false, fee: 0, hallOrVenue: 'Tennis Court' },
+      { id: 'spt_carrom_mw', title: '🎯 Carrom (Men & Women)', genderCategory: "Men's & Women's", format: '2 or 4 Players • Knockout • First to 21 Points', isTeamSport: false, fee: 0, hallOrVenue: 'Indoor Hall B' },
+      { id: 'spt_chess_mw', title: '♟️ Chess (Men & Women)', genderCategory: "Men's & Women's", format: 'Knockout • No Time Limit • 2 Participants/College', isTeamSport: false, fee: 0, hallOrVenue: 'Seminar Hall B' },
+    ];
+
+    // Official Athletics Track & Field Events (Max 3 Individual Events per athlete; Relays excluded!)
+    const ATHLETICS_EVENTS = [
+      { id: 'ath_100m', title: 'Athletics: 100m', genderCategory: "Men & Women", format: 'Track • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Athletics Track' },
+      { id: 'ath_400m', title: 'Athletics: 400m', genderCategory: "Men & Women", format: 'Track • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Athletics Track' },
+      { id: 'ath_800m_w', title: 'Athletics: 800m (Women)', genderCategory: "Women's", format: 'Track • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Athletics Track' },
+      { id: 'ath_1500m_m', title: 'Athletics: 1500m (Men)', genderCategory: "Men's", format: 'Track • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Athletics Track' },
+      { id: 'ath_long_jump', title: 'Athletics: Long Jump', genderCategory: "Men & Women", format: 'Field • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Jumping Pit' },
+      { id: 'ath_triple_jump', title: 'Athletics: Triple Jump', genderCategory: "Men & Women", format: 'Field • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Jumping Pit' },
+      { id: 'ath_shot_put', title: 'Athletics: Shot Put', genderCategory: "Men & Women", format: 'Field • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Throwing Arena' },
+      { id: 'ath_discus', title: 'Athletics: Discus Throw', genderCategory: "Men & Women", format: 'Field • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Throwing Arena' },
+      { id: 'ath_javelin', title: 'Athletics: Javelin Throw', genderCategory: "Men & Women", format: 'Field • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Throwing Arena' },
+      { id: 'ath_high_jump', title: 'Athletics: High Jump', genderCategory: "Men & Women", format: 'Field • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'High Jump Mat' },
+      { id: 'ath_4x100_relay', title: 'Athletics: 4×100m Relay (Men / Women / Mixed)', genderCategory: "Men / Women / Mixed", format: 'Track Relay • Not counted in 3-event limit', isAthleticsIndividual: false, isTeamSport: true, fee: 0, hallOrVenue: 'Athletics Track' },
     ];
 
     let sportsCatalog = FALLBACK_SPORTS;
@@ -661,18 +681,8 @@
     }
 
     function setEntryMode(mode) {
-      entryMode = mode;
-      const isSports = mode === 'sports';
-      document.getElementById('btnModeSports').className = isSports
-        ? 'text-left p-3.5 rounded-2xl border-2 border-[#0B2A8F] bg-blue-50/70 transition'
-        : 'text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 transition';
-      document.getElementById('btnModeEntryOnly').className = !isSports
-        ? 'text-left p-3.5 rounded-2xl border-2 border-[#0B2A8F] bg-blue-50/70 transition'
-        : 'text-left p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-300 transition';
-      document.getElementById('sportsPickerBlock').classList.toggle('hidden', !isSports);
-      if (!isSports) selectedIds.clear();
+      entryMode = 'sports';
       renderSports();
-      if (lastOcrText) evaluateAiVerification();
     }
 
     async function initPortal() {
@@ -684,7 +694,6 @@
           const data = await res.json();
           if (data.ok) {
             serverOnline = true;
-            if (data.sports && data.sports.length) sportsCatalog = data.sports;
             if (data.upiId) hostUpiId = data.upiId;
           }
         }
@@ -695,38 +704,60 @@
       renderSports();
     }
 
+    function getAllSelectableEvents() {
+      return [...FALLBACK_SPORTS, ...ATHLETICS_EVENTS];
+    }
+
+    function getSelectedIndividualAthleticsCount() {
+      return ATHLETICS_EVENTS.filter(a => a.isAthleticsIndividual && selectedIds.has(a.id)).length;
+    }
+
     function toggleSport(id) {
-      if (entryMode !== 'sports') setEntryMode('sports');
-      if (selectedIds.has(id)) selectedIds.delete(id);
-      else selectedIds.add(id);
+      if (selectedIds.has(id)) {
+        selectedIds.delete(id);
+      } else {
+        const athObj = ATHLETICS_EVENTS.find(a => a.id === id);
+        if (athObj && athObj.isAthleticsIndividual && getSelectedIndividualAthleticsCount() >= MAX_INDIVIDUAL_ATHLETICS) {
+          showToast('Rulebook Limit: Maximum 3 individual Athletics events per participant (4×100m Relay is not counted in this limit).', true);
+          return;
+        }
+        selectedIds.add(id);
+      }
       renderSports();
       if (lastOcrText) evaluateAiVerification();
     }
 
     function getSelectedSports() {
-      return entryMode === 'sports' ? sportsCatalog.filter(s => selectedIds.has(s.id)) : [];
+      return getAllSelectableEvents().filter(s => selectedIds.has(s.id));
     }
 
     function getTotalFee() {
-      const sportsTotal = getSelectedSports().reduce((sum, s) => sum + Number(s.fee || 0), 0);
-      return BASE_ENTRY_FEE + sportsTotal;
+      return COMMON_REGISTRATION_FEE;
     }
 
     function renderSports() {
       const selected = getSelectedSports();
-      const sportsFee = selected.reduce((sum, s) => sum + Number(s.fee || 0), 0);
-      const totalFee = BASE_ENTRY_FEE + sportsFee;
+      const totalFee = COMMON_REGISTRATION_FEE;
+      const indAthCount = getSelectedIndividualAthleticsCount();
 
-      document.getElementById('selectedSportsFeeBadge').textContent = `Total Fee: ₹${totalFee}`;
-      document.getElementById('feeBreakdownText').textContent = entryMode === 'entry_only'
-        ? `Mandatory General Entry Pass: ₹${BASE_ENTRY_FEE}`
-        : `Mandatory Entry Fee: ₹${BASE_ENTRY_FEE}  +  Sports (${selected.length}): ₹${sportsFee}`;
+      document.getElementById('selectedSportsFeeBadge').textContent = `Common Fee: ₹${totalFee} (${selected.length} selected)`;
+      document.getElementById('feeBreakdownText').textContent = selected.length > 0
+        ? `Common Registration Fee (${selected.length} event${selected.length > 1 ? 's' : ''} included): ₹${totalFee}`
+        : `Common Registration Fee (All Selected Events Included): ₹${totalFee}`;
       document.getElementById('feeGrandTotalText').textContent = `Total Payable: ₹${totalFee}`;
+
+      const athCounter = document.getElementById('athLimitCounter');
+      if (athCounter) {
+        athCounter.textContent = `Individual Athletics: ${indAthCount} / ${MAX_INDIVIDUAL_ATHLETICS} Max (Relays Unlimited)`;
+        athCounter.className = indAthCount >= MAX_INDIVIDUAL_ATHLETICS
+          ? 'font-mono-id text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300'
+          : 'font-mono-id text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200';
+      }
 
       const hasTeam = selected.some(s => s.isTeamSport);
       document.getElementById('teamNameRow').classList.toggle('hidden', !hasTeam);
 
-      document.getElementById('sportChipsContainer').innerHTML = sportsCatalog.map(sp => {
+      document.getElementById('sportChipsContainer').innerHTML = FALLBACK_SPORTS.map(sp => {
         const on = selectedIds.has(sp.id);
         return `
           <button
@@ -739,17 +770,39 @@
           >
             <div class="min-w-0">
               <div class="text-xs font-bold truncate ${on ? 'text-[#0B2A8F]' : 'text-slate-800'}">${escapeHtml(sp.title)}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(sp.genderCategory || '')} • ${escapeHtml(sp.format || '')}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(sp.format || '')}</div>
             </div>
             <div class="shrink-0 text-right">
-              <div class="font-mono-id text-xs font-bold ${on ? 'text-[#0B2A8F]' : 'text-slate-700'}">+₹${sp.fee}</div>
-              <div class="text-[10px] font-extrabold ${on ? 'text-emerald-700' : 'text-slate-400'}">${on ? '✓ Selected' : '+ Select'}</div>
+              <div class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${on ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">${on ? '✓ Selected' : '+ Select'}</div>
             </div>
           </button>
         `;
       }).join('');
 
-      document.getElementById('eventsListContainer').innerHTML = sportsCatalog.map(sp => {
+      document.getElementById('athleticsChipsContainer').innerHTML = ATHLETICS_EVENTS.map(sp => {
+        const on = selectedIds.has(sp.id);
+        const locked = !on && sp.isAthleticsIndividual && indAthCount >= MAX_INDIVIDUAL_ATHLETICS;
+        return `
+          <button
+            type="button"
+            onclick="toggleSport('${sp.id}')"
+            class="text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${on
+            ? 'bg-emerald-50 border-emerald-600 ring-1 ring-emerald-600 text-slate-900'
+            : locked
+              ? 'bg-slate-50 border-slate-200 text-slate-400 opacity-65'
+              : 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:bg-slate-50'
+          }"
+          >
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate ${on ? 'text-emerald-900' : 'text-slate-800'}">${escapeHtml(sp.title)}</div>
+              <div class="text-[10.5px] text-slate-500">${escapeHtml(sp.genderCategory)} • ${escapeHtml(sp.format)}</div>
+            </div>
+            <div class="shrink-0 text-[10px] font-extrabold ${on ? 'text-emerald-700' : locked ? 'text-amber-700' : 'text-slate-400'}">${on ? '✓ Added' : locked ? 'Max 3' : '+ Add'}</div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('eventsListContainer').innerHTML = getAllSelectableEvents().map(sp => {
         const on = selectedIds.has(sp.id);
         return `
           <div class="p-3.5 rounded-2xl border ${on ? 'bg-blue-50/70 border-[#1D4ED8]' : 'bg-slate-50 border-slate-200'} flex flex-wrap items-center justify-between gap-3">
@@ -758,7 +811,7 @@
               <div class="text-xs text-slate-500">${escapeHtml(sp.genderCategory || '')} • ${escapeHtml(sp.format || '')} • ${escapeHtml(sp.hallOrVenue || '')}</div>
             </div>
             <div class="flex items-center gap-3">
-              <span class="font-mono-id text-sm font-bold text-[#0B2A8F]">+₹${sp.fee}</span>
+              <span class="font-mono-id text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">Included in ₹400</span>
               <button type="button" onclick="toggleSport('${sp.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${on ? 'bg-emerald-600 text-white' : 'bg-[#0B2A8F] text-white hover:bg-[#1D4ED8]'
           }">
                 ${on ? '✓ Selected' : 'Select'}
@@ -1170,8 +1223,8 @@
         return showFormError('Please upload the participant photo.');
       }
       const selected = getSelectedSports();
-      if (entryMode === 'sports' && selected.length === 0) {
-        return showFormError('Please select at least one sport event — or switch to "Entry Pass Only (₹200 Min Fee)" if attending without playing a sport.');
+      if (selected.length === 0) {
+        return showFormError('Please select at least one sport or athletics event to compete in (Common Registration Fee: ₹400).');
       }
       if (!receiptDataUrl) {
         return showFormError('Please upload your payment screenshot before submitting.');
