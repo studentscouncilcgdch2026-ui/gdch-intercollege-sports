@@ -18,6 +18,8 @@
 const SHEET_NAME = 'Registrations';
 const ROOT_FOLDER_NAME = 'GDCH THIRAN 27 Sports Registrations';
 const PHOTOS_FOLDER_NAME = 'Participant_Photos';
+const COLLEGE_IDS_FOLDER_NAME = 'College_ID_Cards';
+const GOVT_IDS_FOLDER_NAME = 'Government_IDs';
 const RECEIPTS_FOLDER_NAME = 'Payment_Receipts';
 
 const HEADERS = [
@@ -41,6 +43,8 @@ const HEADERS = [
   'AI Check Details',
   'Screenshot Hash',
   'Verification Status',
+  'College ID Card (Drive Link)',
+  'Government ID (Drive Link)',
 ];
 
 function normalizeTxn_(raw) {
@@ -82,6 +86,8 @@ function doGet(e) {
           const status = isLegacyShiftedRow
             ? String(r[18] || r[17] || 'PENDING VERIFICATION')
             : String(r[19] || 'PENDING VERIFICATION');
+          const collegeIdUrl = isLegacyShiftedRow ? '' : String(r[20] || '');
+          const govtIdUrl = isLegacyShiftedRow ? '' : String(r[21] || '');
 
           rows.push({
             rowNumber: i + 2,
@@ -102,6 +108,8 @@ function doGet(e) {
             photoUrl: photoUrl,
             photoFileId: extractDriveFileId_(photoUrl),
             receiptUrl: receiptUrl,
+            collegeIdUrl: collegeIdUrl,
+            govtIdUrl: govtIdUrl,
             aiStatus: aiStatus,
             aiDetails: aiDetails,
             status: status,
@@ -176,10 +184,10 @@ function doPost(e) {
     const aiDetails = String(data.aiVerificationDetails || '').trim();
     const receiptHash = String(data.receiptHash || '').trim().toLowerCase();
 
-    if (!fullName || !age || !gender || !email || !phone || !collegeName || !normalizedTxn || normalizedTxn.length < 6 || !data.photoDataUrl || !data.receiptDataUrl) {
+    if (!fullName || !age || !gender || !email || !phone || !collegeName || !normalizedTxn || normalizedTxn.length < 6 || !data.photoDataUrl || !data.collegeIdDataUrl || !data.govtIdDataUrl || !data.receiptDataUrl) {
       return jsonResponse({
         ok: false,
-        error: 'Please fill all required fields including Participant Photo, valid Transaction ID, and Payment Screenshot.',
+        error: 'Please fill all required fields including Participant Photo, College ID Card, Government-Issued ID, valid Transaction ID, and Payment Screenshot.',
       });
     }
 
@@ -231,6 +239,8 @@ function doPost(e) {
 
     const rootFolder = getOrCreateFolder_(DriveApp.getRootFolder(), ROOT_FOLDER_NAME);
     const photosFolder = getOrCreateFolder_(rootFolder, PHOTOS_FOLDER_NAME);
+    const collegeIdsFolder = getOrCreateFolder_(rootFolder, COLLEGE_IDS_FOLDER_NAME);
+    const govtIdsFolder = getOrCreateFolder_(rootFolder, GOVT_IDS_FOLDER_NAME);
     const receiptsFolder = getOrCreateFolder_(rootFolder, RECEIPTS_FOLDER_NAME);
 
     const safeName = fullName.replace(/[^a-zA-Z0-9]+/g, '_').slice(0, 35);
@@ -242,6 +252,18 @@ function doPost(e) {
       registrationId + '_' + safeName + '_' + safeCollege
     );
 
+    const collegeIdLink = saveDataUrlToDrive_(
+      data.collegeIdDataUrl,
+      collegeIdsFolder,
+      registrationId + '_COLLEGE_ID_' + safeName
+    );
+
+    const govtIdLink = saveDataUrlToDrive_(
+      data.govtIdDataUrl,
+      govtIdsFolder,
+      registrationId + '_GOVT_ID_' + safeName
+    );
+
     const receiptLink = saveDataUrlToDrive_(
       data.receiptDataUrl,
       receiptsFolder,
@@ -250,7 +272,7 @@ function doPost(e) {
 
     const sportsList = selectedSports.length > 0
       ? selectedSports.map(function (s) { return typeof s === 'string' ? s : (s.title || ''); }).filter(Boolean).join(', ')
-      : 'Entry Pass Only (No Sports Event)';
+      : 'Common Sports Pass';
 
     const timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Kolkata', 'dd-MMM-yyyy hh:mm a');
     const initialStatus = aiStatus === 'AI_VERIFIED' ? 'AI VERIFIED — PENDING FINAL CHECK' : 'PENDING MANUAL REVIEW';
@@ -276,12 +298,16 @@ function doPost(e) {
       aiDetails,
       receiptHash,
       initialStatus,
+      collegeIdLink || 'Not Uploaded',
+      govtIdLink || 'Not Uploaded',
     ]);
 
     return jsonResponse({
       ok: true,
       registrationId: registrationId,
       photoLink: photoLink,
+      collegeIdLink: collegeIdLink,
+      govtIdLink: govtIdLink,
       receiptLink: receiptLink,
     });
   } catch (err) {
@@ -307,6 +333,15 @@ function getOrCreateSheet_() {
     headerRange.setBackground('#0B2A8F');
     headerRange.setFontColor('#FFFFFF');
     sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < HEADERS.length) {
+    // Auto-add new College ID & Govt ID header columns to existing sheet without shifting old columns!
+    for (let c = sheet.getLastColumn() + 1; c <= HEADERS.length; c++) {
+      const cell = sheet.getRange(1, c);
+      cell.setValue(HEADERS[c - 1]);
+      cell.setFontWeight('bold');
+      cell.setBackground('#0B2A8F');
+      cell.setFontColor('#FFFFFF');
+    }
   }
   return sheet;
 }

@@ -285,25 +285,73 @@
           </div>
 
           <!-- PARTICIPANT PHOTO UPLOAD -->
-          <div class="pt-1">
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">
-              Participant Photo (Used for Official ID Card, Certificate &amp; App Match Highlights) <span class="text-red-600">*</span>
-            </label>
-            <div onclick="document.getElementById('regPhotoInput').click()"
-              class="cursor-pointer rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 transition p-4 flex items-center gap-4">
-              <div id="photoBoxEmpty"
-                class="w-16 h-16 shrink-0 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shadow-sm">
-                📷</div>
-              <img id="photoPreviewImg" alt="Participant Photo"
-                class="hidden w-16 h-16 shrink-0 rounded-xl object-cover border-2 border-[#1D4ED8] shadow-sm" />
-              <div class="min-w-0">
-                <div id="photoStatusText" class="text-sm font-bold text-[#0B2A8F]">Click to Upload High-Quality Participant Photo
+          <div class="pt-1 space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                Participant Photo (Used for Official ID Card, Certificate &amp; App Match Highlights) <span class="text-red-600">*</span>
+              </label>
+              <div onclick="document.getElementById('regPhotoInput').click()"
+                class="cursor-pointer rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 transition p-4 flex items-center gap-4">
+                <div id="photoBoxEmpty"
+                  class="w-16 h-16 shrink-0 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shadow-sm">
+                  📷</div>
+                <img id="photoPreviewImg" alt="Participant Photo"
+                  class="hidden w-16 h-16 shrink-0 rounded-xl object-cover border-2 border-[#1D4ED8] shadow-sm" />
+                <div class="min-w-0">
+                  <div id="photoStatusText" class="text-sm font-bold text-[#0B2A8F]">Click to Upload High-Quality Participant Photo
+                  </div>
+                  <p class="text-xs text-slate-600">Clear, well-lit face photo (JPG or PNG) — <strong>this exact photo will appear on your Official ID Card AND in THIRAN'27 App Match Highlights, Player of the Match &amp; Award Cards!</strong></p>
                 </div>
-                <p class="text-xs text-slate-600">Clear, well-lit face photo (JPG or PNG) — <strong>this exact photo will appear on your Official ID Card AND in THIRAN'27 App Match Highlights, Player of the Match &amp; Award Cards!</strong></p>
+                <input id="regPhotoInput" type="file" accept="image/*" class="hidden"
+                  onchange="handlePhotoUpload(event)" />
               </div>
-              <input id="regPhotoInput" type="file" accept="image/*" class="hidden"
-                onchange="handlePhotoUpload(event)" />
             </div>
+
+            <!-- MANDATORY ID PROOFS (COLLEGE ID CARD + GOVERNMENT ISSUED ID) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <!-- ORIGINAL COLLEGE ID CARD UPLOAD -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Original College ID Card (Photo / Scan) <span class="text-red-600">*</span>
+                </label>
+                <div onclick="document.getElementById('regCollegeIdInput').click()"
+                  class="cursor-pointer rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 hover:bg-indigo-50 transition p-3.5 flex items-center gap-3">
+                  <div id="collegeIdBoxEmpty"
+                    class="w-14 h-14 shrink-0 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shadow-sm">
+                    🪪</div>
+                  <img id="collegeIdPreviewImg" alt="College ID Card"
+                    class="hidden w-14 h-14 shrink-0 rounded-xl object-cover border-2 border-indigo-600 shadow-sm" />
+                  <div class="min-w-0">
+                    <div id="collegeIdStatusText" class="text-xs font-extrabold text-[#0B2A8F]">Upload College ID Card</div>
+                    <p class="text-[11px] text-slate-500 leading-snug mt-0.5">Clear photo of your original college ID card (front side).</p>
+                  </div>
+                  <input id="regCollegeIdInput" type="file" accept="image/*" class="hidden"
+                    onchange="handleIdDocUpload(event, 'college')" />
+                </div>
+              </div>
+
+              <!-- GOVERNMENT ISSUED ID UPLOAD -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Government-Issued ID (Aadhaar / DL / Voter ID) <span class="text-red-600">*</span>
+                </label>
+                <div onclick="document.getElementById('regGovtIdInput').click()"
+                  class="cursor-pointer rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/40 hover:bg-amber-50 transition p-3.5 flex items-center gap-3">
+                  <div id="govtIdBoxEmpty"
+                    class="w-14 h-14 shrink-0 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shadow-sm">
+                    🏛️</div>
+                  <img id="govtIdPreviewImg" alt="Government Issued ID"
+                    class="hidden w-14 h-14 shrink-0 rounded-xl object-cover border-2 border-amber-600 shadow-sm" />
+                  <div class="min-w-0">
+                    <div id="govtIdStatusText" class="text-xs font-extrabold text-amber-900">Upload Government ID</div>
+                    <p class="text-[11px] text-slate-500 leading-snug mt-0.5">Aadhaar, Driving License, Voter ID or Passport (verification only).</p>
+                  </div>
+                  <input id="regGovtIdInput" type="file" accept="image/*" class="hidden"
+                    onchange="handleIdDocUpload(event, 'govt')" />
+                </div>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500">🔒 College ID &amp; Government ID uploads are stored securely and viewed <strong>only by the Organizing Committee</strong> for identity &amp; eligibility verification (also bring originals at reporting).</p>
           </div>
         </div>
 
@@ -578,6 +626,8 @@
     const selectedIds = new Set();
 
     let photoDataUrl = '';
+    let collegeIdDataUrl = '';
+    let govtIdDataUrl = '';
     let receiptDataUrl = '';
     let receiptHashHex = '';
     let lastOcrText = '';
@@ -843,6 +893,41 @@
           prev.classList.remove('hidden');
           document.getElementById('photoBoxEmpty').classList.add('hidden');
           document.getElementById('photoStatusText').textContent = `✓ Photo Uploaded (${file.name})`;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleIdDocUpload(evt, kind) {
+      const file = evt.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1100;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const compressed = c.toDataURL('image/jpeg', 0.84);
+          if (kind === 'college') {
+            collegeIdDataUrl = compressed;
+            const prev = document.getElementById('collegeIdPreviewImg');
+            prev.src = compressed;
+            prev.classList.remove('hidden');
+            document.getElementById('collegeIdBoxEmpty').classList.add('hidden');
+            document.getElementById('collegeIdStatusText').textContent = `✓ College ID Uploaded`;
+          } else {
+            govtIdDataUrl = compressed;
+            const prev = document.getElementById('govtIdPreviewImg');
+            prev.src = compressed;
+            prev.classList.remove('hidden');
+            document.getElementById('govtIdBoxEmpty').classList.add('hidden');
+            document.getElementById('govtIdStatusText').textContent = `✓ Govt ID Uploaded`;
+          }
         };
         img.src = reader.result;
       };
@@ -1222,6 +1307,12 @@
       if (!photoDataUrl) {
         return showFormError('Please upload the participant photo.');
       }
+      if (!collegeIdDataUrl) {
+        return showFormError('Please upload a clear photo/scan of your Original College ID Card.');
+      }
+      if (!govtIdDataUrl) {
+        return showFormError('Please upload a clear photo/scan of your Government-Issued ID (Aadhaar / DL / Voter ID / Passport).');
+      }
       const selected = getSelectedSports();
       if (selected.length === 0) {
         return showFormError('Please select at least one sport or athletics event to compete in (Common Registration Fee: ₹400).');
@@ -1255,6 +1346,8 @@
         transactionId: normalizeTxn(document.getElementById('regTxnId').value),
         paymentMethod: 'UPI',
         photoDataUrl,
+        collegeIdDataUrl,
+        govtIdDataUrl,
         receiptDataUrl,
         receiptHash: receiptHashHex,
         aiVerificationStatus: aiVerdict.status,
@@ -1470,6 +1563,8 @@
       setEntryMode('sports');
       selectedIds.clear();
       photoDataUrl = '';
+      collegeIdDataUrl = '';
+      govtIdDataUrl = '';
       receiptDataUrl = '';
       receiptHashHex = '';
       lastOcrText = '';
@@ -1478,7 +1573,13 @@
       lastConfirmedReg = null;
       document.getElementById('photoPreviewImg').classList.add('hidden');
       document.getElementById('photoBoxEmpty').classList.remove('hidden');
-      document.getElementById('photoStatusText').textContent = 'Click to Upload Participant Photo';
+      document.getElementById('photoStatusText').textContent = 'Click to Upload High-Quality Participant Photo';
+      document.getElementById('collegeIdPreviewImg').classList.add('hidden');
+      document.getElementById('collegeIdBoxEmpty').classList.remove('hidden');
+      document.getElementById('collegeIdStatusText').textContent = 'Upload College ID Card';
+      document.getElementById('govtIdPreviewImg').classList.add('hidden');
+      document.getElementById('govtIdBoxEmpty').classList.remove('hidden');
+      document.getElementById('govtIdStatusText').textContent = 'Upload Government ID';
       document.getElementById('receiptLabel').textContent = 'Upload payment screenshot (required)...';
       document.getElementById('receiptLabel').className = 'truncate';
       document.getElementById('txnDupHint').classList.add('hidden');
