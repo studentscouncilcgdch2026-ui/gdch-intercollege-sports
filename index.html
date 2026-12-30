@@ -196,14 +196,27 @@
           <div class="text-[11px] text-slate-600">Complete rules, eligibility &amp; fixtures for all 13 sports (PDF)</div>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 shrink-0">
         <a href="./THIRAN27-Official-Rulebook.pdf" target="_blank" rel="noopener noreferrer"
-          class="px-3.5 py-2 rounded-xl border border-[#0B2A8F]/25 bg-white hover:bg-blue-50 text-[#0B2A8F] text-xs font-extrabold transition">
-          View PDF
+          class="px-3.5 py-2 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-700 text-xs font-extrabold transition inline-flex items-center gap-2 shadow-sm">
+          <svg class="w-5 h-5 shrink-0 text-red-600" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="#FEE2E2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14 2v5h5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <rect x="4.5" y="12.5" width="15" height="6.5" rx="1.5" fill="#DC2626"/>
+            <text x="12" y="17.2" text-anchor="middle" fill="#FFFFFF" font-size="5.2" font-weight="900" font-family="Arial, sans-serif">PDF</text>
+          </svg>
+          <span>View PDF</span>
         </a>
         <a href="./THIRAN27-Official-Rulebook.pdf" download="THIRAN27-Official-Rulebook.pdf"
-          class="px-3.5 py-2 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold shadow-sm transition inline-flex items-center gap-1.5">
-          <span>⬇ Download Booklet</span>
+          class="px-4 py-2 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold shadow-md transition inline-flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-amber-400 text-[#0B2A8F] inline-flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"/>
+              <path d="m7 10 5 5 5-5"/>
+              <path d="M4 20h16"/>
+            </svg>
+          </span>
+          <span>Download Booklet</span>
         </a>
       </div>
     </div>
@@ -252,6 +265,7 @@
                 <option value="Intern / CRRI">Intern / CRRI</option>
                 <option value="PG Delegate">PG Delegate</option>
                 <option value="Delegate">Delegate</option>
+                <option value="Coach">Coach</option>
               </select>
             </div>
 
@@ -658,6 +672,7 @@
       { id: 'ath_javelin', title: 'Athletics: Javelin Throw', displayTitle: 'Javelin Throw', gender: 'both', genderCategory: "", isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Throwing Arena' },
       { id: 'ath_high_jump', title: 'Athletics: High Jump', displayTitle: 'High Jump', gender: 'both', genderCategory: "", isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'High Jump Mat' },
       { id: 'ath_4x100_relay', title: 'Athletics: 4×100m Relay', displayTitle: '4×100m Relay', gender: 'both', genderCategory: "", isAthleticsIndividual: false, isTeamSport: true, fee: 0, hallOrVenue: 'Athletics Track' },
+      { id: 'ath_4x100_mixed_relay', title: 'Athletics: 4×100m Relay (Mixed)', displayTitle: '4×100m Relay (Mixed)', gender: 'both', genderCategory: "", isAthleticsIndividual: false, isTeamSport: true, fee: 0, hallOrVenue: 'Athletics Track' },
     ];
 
     let sportsCatalog = FALLBACK_SPORTS;
