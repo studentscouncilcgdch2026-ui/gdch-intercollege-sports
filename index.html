@@ -244,7 +244,7 @@
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-slate-700 mb-1.5">Designation / Year of Study <span
                   class="text-red-600">*</span></label>
-              <select id="regDesignation" required class="field-input">
+              <select id="regDesignation" required onchange="updatePaymentExemptionUI()" class="field-input">
                 <option value="">-- Select Year / Designation --</option>
                 <option value="1st Year">1st Year</option>
                 <option value="2nd Year">2nd Year</option>
@@ -302,7 +302,7 @@
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-slate-700 mb-1.5">Select College Name <span
                   class="text-red-600">*</span></label>
-              <select id="regCollegeSelect" required class="field-input"></select>
+              <select id="regCollegeSelect" required onchange="updatePaymentExemptionUI()" class="field-input"></select>
               <p class="text-[11px] text-slate-500 mt-1">Your Registration Number (e.g. <span
                   class="font-mono-id font-bold text-[#0B2A8F]">THIRAN-2027-001</span>) is generated automatically in
                 order upon registration.</p>
@@ -460,8 +460,8 @@
           </div>
         </div>
 
-        <!-- 3. PAYMENT TRANSACTION ID & AI SCREENSHOT VERIFICATION -->
-        <div class="space-y-4 pt-2">
+        <!-- 3. PAYMENT TRANSACTION ID & SCREENSHOT VERIFICATION (AUTO-HIDDEN FOR FEE-EXEMPT HOST COLLEGE / DELEGATE / COACH!) -->
+        <div id="paymentSectionWrap" class="space-y-4 pt-2">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
             <div class="flex items-center gap-2.5">
               <span
@@ -469,7 +469,7 @@
               <h2 class="font-display text-base font-extrabold uppercase tracking-wide text-[#0B2A8F]">Payment Details
               </h2>
             </div>
-            <div class="text-xs text-slate-600 font-medium">
+            <div id="paymentUpiHeader" class="text-xs text-slate-600 font-medium">
               UPI ID: <code id="upiIdDisplay"
                 class="font-mono-id text-[#0B2A8F] font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">gdchsports@upi</code>
               <button type="button" onclick="copyUpi()"
@@ -477,6 +477,18 @@
             </div>
           </div>
 
+          <!-- FEE EXEMPT BANNER (Shown for GDCH Cuddalore Students, Delegates & Coaches) -->
+          <div id="feeExemptNotice" class="hidden rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-4 space-y-1.5">
+            <div class="flex items-center gap-2 text-sm font-extrabold text-emerald-800">
+              <span>🎉</span>
+              <span id="feeExemptTitle">No Registration Fee Required (₹0)</span>
+            </div>
+            <p id="feeExemptDesc" class="text-xs text-emerald-700">
+              No payment is required for your category. Simply confirm your details &amp; selected events above and click Submit to download your THIRAN'27 ID Card immediately!
+            </p>
+          </div>
+
+          <div id="paymentInputsBlock" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">Payment Transaction ID / UTR <span
@@ -520,6 +532,7 @@
             <!-- Detailed checklist -->
             <div id="aiChecklist" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 text-[11px]"></div>
             <p id="aiGuidanceNote" class="hidden text-[11px] font-semibold pt-1"></p>
+          </div>
           </div>
         </div>
 
@@ -842,21 +855,82 @@
       return getAllSelectableEvents().filter(s => selectedIds.has(s.id));
     }
 
+    function getFeeExemptionInfo() {
+      const designation = (document.getElementById('regDesignation')?.value || '').trim();
+      const collegeCode = (document.getElementById('regCollegeSelect')?.value || '').trim();
+      if (collegeCode === '01') {
+        return {
+          exempt: true,
+          code: 'HOST_GDCH',
+          label: 'Host College Exemption — Government Dental College & Hospital, Cuddalore (₹0)',
+          desc: 'All students & delegates of Government Dental College & Hospital, Cuddalore (1st Year to PG Delegate, Delegate & Coach) are exempt from registration fees. Just select your events and submit to download your ID Card!',
+        };
+      }
+      if (designation === 'Delegate' || designation === 'Coach') {
+        return {
+          exempt: true,
+          code: designation.toUpperCase(),
+          label: `${designation} Registration — No Payment Required (₹0)`,
+          desc: `No registration fee is required for ${designation}s. Confirm your details & events above and click Submit to generate and download your ID Card immediately!`,
+        };
+      }
+      return { exempt: false, code: '', label: '', desc: '' };
+    }
+
     function getTotalFee() {
-      return COMMON_REGISTRATION_FEE;
+      return getFeeExemptionInfo().exempt ? 0 : COMMON_REGISTRATION_FEE;
+    }
+
+    function updatePaymentExemptionUI() {
+      const ex = getFeeExemptionInfo();
+      const upiHeader = document.getElementById('paymentUpiHeader');
+      const inputsBlock = document.getElementById('paymentInputsBlock');
+      const notice = document.getElementById('feeExemptNotice');
+      const txnInput = document.getElementById('regTxnId');
+      const submitBtn = document.getElementById('submitBtn');
+
+      if (ex.exempt) {
+        if (upiHeader) upiHeader.classList.add('hidden');
+        if (inputsBlock) inputsBlock.classList.add('hidden');
+        if (notice) {
+          document.getElementById('feeExemptTitle').textContent = ex.label;
+          document.getElementById('feeExemptDesc').textContent = ex.desc;
+          notice.classList.remove('hidden');
+        }
+        if (txnInput) txnInput.removeAttribute('required');
+        if (submitBtn && !submitBtn.disabled) {
+          submitBtn.textContent = 'Submit Registration & Download ID Card (No Fee)';
+        }
+      } else {
+        if (upiHeader) upiHeader.classList.remove('hidden');
+        if (inputsBlock) inputsBlock.classList.remove('hidden');
+        if (notice) notice.classList.add('hidden');
+        if (txnInput) txnInput.setAttribute('required', 'required');
+        if (submitBtn && !submitBtn.disabled) {
+          submitBtn.textContent = 'Submit Registration & Generate ID Card';
+        }
+      }
+      renderSports();
     }
 
     function renderSports() {
       const gender = getSelectedGender();
       const selected = getSelectedSports();
-      const totalFee = COMMON_REGISTRATION_FEE;
+      const ex = getFeeExemptionInfo();
+      const totalFee = ex.exempt ? 0 : COMMON_REGISTRATION_FEE;
       const indAthCount = getSelectedIndividualAthleticsCount();
 
-      document.getElementById('selectedSportsFeeBadge').textContent = `Common Fee: ₹${totalFee} (${selected.length} selected)`;
-      document.getElementById('feeBreakdownText').textContent = selected.length > 0
-        ? `Common Registration Fee (${selected.length} event${selected.length > 1 ? 's' : ''} included): ₹${totalFee}`
-        : `Common Registration Fee (All Selected Events Included): ₹${totalFee}`;
-      document.getElementById('feeGrandTotalText').textContent = `Total Payable: ₹${totalFee}`;
+      document.getElementById('selectedSportsFeeBadge').textContent = ex.exempt
+        ? `Fee: ₹0 (Exempt • ${selected.length} selected)`
+        : `Common Fee: ₹${totalFee} (${selected.length} selected)`;
+      document.getElementById('feeBreakdownText').textContent = ex.exempt
+        ? `${ex.label} (${selected.length} event${selected.length === 1 ? '' : 's'} selected)`
+        : selected.length > 0
+          ? `Common Registration Fee (${selected.length} event${selected.length > 1 ? 's' : ''} included): ₹${totalFee}`
+          : `Common Registration Fee (All Selected Events Included): ₹${totalFee}`;
+      document.getElementById('feeGrandTotalText').textContent = ex.exempt
+        ? 'Total Payable: ₹0 (No Payment Required)'
+        : `Total Payable: ₹${totalFee}`;
 
       const promptEl = document.getElementById('genderSelectPrompt');
       const wrapEl = document.getElementById('genderFilteredEventsWrap');
@@ -1382,44 +1456,52 @@
         return showFormError('Please upload a clear photo/scan of your Government-Issued ID (Aadhaar / DL / Voter ID / Passport).');
       }
       const selected = getSelectedSports();
-      if (selected.length === 0) {
-        return showFormError('Please select at least one sport or athletics event to compete in (Common Registration Fee: ₹400).');
+      const designationVal = document.getElementById('regDesignation').value.trim() || 'Participant';
+      const ex = getFeeExemptionInfo();
+      const isCoachOrDelegate = designationVal === 'Coach' || designationVal === 'Delegate';
+
+      if (selected.length === 0 && !isCoachOrDelegate) {
+        return showFormError('Please select at least one sport or athletics event to compete in.');
       }
-      if (!receiptDataUrl) {
-        return showFormError('Please upload your payment screenshot before submitting.');
-      }
-      if (ocrInProgress) {
-        return showFormError('Please wait a moment while your payment receipt is being verified.');
-      }
-      evaluateAiVerification();
-      if (!aiVerdict.canSubmit) {
-        return showFormError(aiVerdict.blockReason || 'Payment verification failed. Please check your Transaction ID and payment screenshot.');
+
+      if (!ex.exempt) {
+        if (!receiptDataUrl) {
+          return showFormError('Please upload your payment screenshot before submitting.');
+        }
+        if (ocrInProgress) {
+          return showFormError('Please wait a moment while your payment receipt is being verified.');
+        }
+        evaluateAiVerification();
+        if (!aiVerdict.canSubmit) {
+          return showFormError(aiVerdict.blockReason || 'Payment verification failed. Please check your Transaction ID and payment screenshot.');
+        }
       }
 
       const genderEl = document.querySelector('input[name="regGender"]:checked');
-      const totalFee = getTotalFee();
+      const totalFee = ex.exempt ? 0 : getTotalFee();
       const payload = {
         fullName: document.getElementById('regFullName').value.trim(),
-        designation: document.getElementById('regDesignation').value.trim() || 'Participant',
+        designation: designationVal,
         age: Number(document.getElementById('regAge').value),
         gender: genderEl ? genderEl.value : '',
         email: document.getElementById('regEmail').value.trim(),
         phone: document.getElementById('regPhone').value.trim(),
         collegeCode: collegeObj.code,
         collegeName: collegeObj.name,
-        entryType: entryMode === 'entry_only' ? 'Entry Pass Only' : 'Sports Participant',
+        entryType: ex.exempt ? (ex.code === 'HOST_GDCH' ? 'Host College (Fee Exempt)' : `${designationVal} (Fee Exempt)`) : 'Sports Participant',
         teamName: document.getElementById('regTeamName').value.trim(),
         selectedSports: selected.map(s => ({ id: s.id, title: s.title, fee: s.fee })),
         totalFee,
-        transactionId: normalizeTxn(document.getElementById('regTxnId').value),
-        paymentMethod: 'UPI',
+        feeExempt: ex.exempt,
+        transactionId: ex.exempt ? `FEE-EXEMPT-${ex.code}` : normalizeTxn(document.getElementById('regTxnId').value),
+        paymentMethod: ex.exempt ? 'EXEMPT' : 'UPI',
         photoDataUrl,
         collegeIdDataUrl,
         govtIdDataUrl,
-        receiptDataUrl,
-        receiptHash: receiptHashHex,
-        aiVerificationStatus: aiVerdict.status,
-        aiVerificationDetails: aiVerdict.summary,
+        receiptDataUrl: ex.exempt ? '' : receiptDataUrl,
+        receiptHash: ex.exempt ? '' : receiptHashHex,
+        aiVerificationStatus: ex.exempt ? 'FEE_EXEMPT' : aiVerdict.status,
+        aiVerificationDetails: ex.exempt ? ex.label : aiVerdict.summary,
       };
 
       const btn = document.getElementById('submitBtn');
@@ -1654,7 +1736,7 @@
       document.getElementById('aiVerifyCard').classList.add('hidden');
       document.getElementById('successCard').classList.add('hidden');
       document.getElementById('sportsRegForm').classList.remove('hidden');
-      renderSports();
+      updatePaymentExemptionUI();
     }
 
     function escapeHtml(str) {

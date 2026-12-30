@@ -189,22 +189,41 @@ function doPost(e) {
     const collegeName = String(data.collegeName || '').trim();
     const entryType = String(data.entryType || 'Sports Participant').trim();
     const teamName = String(data.teamName || '').trim();
-    const transactionId = String(data.transactionId || '').trim().toUpperCase();
-    const normalizedTxn = normalizeTxn_(transactionId);
     const selectedSports = Array.isArray(data.selectedSports) ? data.selectedSports : [];
-    const totalFee = Number(data.totalFee || 0);
-    const aiStatus = String(data.aiVerificationStatus || 'UNVERIFIED').trim();
-    const aiDetails = String(data.aiVerificationDetails || '').trim();
-    const receiptHash = String(data.receiptHash || '').trim().toLowerCase();
 
-    if (!fullName || !age || !gender || !email || !phone || !collegeName || !normalizedTxn || normalizedTxn.length < 6 || !data.photoDataUrl || !data.collegeIdDataUrl || !data.govtIdDataUrl || !data.receiptDataUrl) {
+    // Server-side Fee Exemption Rule (Cannot be spoofed!):
+    // 1. Host College: Government Dental College & Hospital, Cuddalore (1st Year -> PG Delegate, Delegate, Coach)
+    // 2. Any College: Delegate or Coach
+    const colLow = collegeName.toLowerCase();
+    const isHostGdch = colLow.indexOf('government dental college') !== -1 && colLow.indexOf('cuddalore') !== -1;
+    const isDelegateOrCoach = designation === 'Delegate' || designation === 'Coach';
+    const isFeeExempt = isHostGdch || isDelegateOrCoach;
+    const exemptLabel = isHostGdch ? 'Host College (GDCH Cuddalore)' : (designation + ' (Fee Exempt)');
+
+    const transactionId = isFeeExempt
+      ? ('FEE EXEMPT — ' + exemptLabel)
+      : String(data.transactionId || '').trim().toUpperCase();
+    const normalizedTxn = isFeeExempt ? '' : normalizeTxn_(transactionId);
+    const totalFee = isFeeExempt ? 0 : Number(data.totalFee || 0);
+    const aiStatus = isFeeExempt ? 'FEE_EXEMPT' : String(data.aiVerificationStatus || 'UNVERIFIED').trim();
+    const aiDetails = isFeeExempt ? ('Exempt: ' + exemptLabel) : String(data.aiVerificationDetails || '').trim();
+    const receiptHash = isFeeExempt ? '' : String(data.receiptHash || '').trim().toLowerCase();
+
+    if (!fullName || !age || !gender || !email || !phone || !collegeName || !data.photoDataUrl || !data.collegeIdDataUrl || !data.govtIdDataUrl) {
       return jsonResponse({
         ok: false,
-        error: 'Please fill all required fields including Participant Photo, College ID Card, Government-Issued ID, valid Transaction ID, and Payment Screenshot.',
+        error: 'Please fill all required fields including Participant Photo, College ID Card, and Government-Issued ID.',
       });
     }
 
-    if (totalFee <= 0) {
+    if (!isFeeExempt && (!normalizedTxn || normalizedTxn.length < 6 || !data.receiptDataUrl)) {
+      return jsonResponse({
+        ok: false,
+        error: 'Please enter a valid Transaction ID and upload your Payment Screenshot.',
+      });
+    }
+
+    if (!isFeeExempt && totalFee <= 0) {
       return jsonResponse({
         ok: false,
         error: 'Minimum registration entry fee is required.',
@@ -230,15 +249,15 @@ function doPost(e) {
             maxSeq = numPart;
           }
         }
-        // 1. Strict Normalized Duplicate Transaction ID Check
-        if (normalizeTxn_(txnValues[i][0]) === normalizedTxn) {
+        // 1. Strict Normalized Duplicate Transaction ID Check (only for paid registrations)
+        if (!isFeeExempt && normalizedTxn && normalizeTxn_(txnValues[i][0]) === normalizedTxn) {
           return jsonResponse({
             ok: false,
             error: 'DUPLICATE TRANSACTION ID: "' + transactionId + '" has already been used for another registration (' + regNo + '). Each participant must submit a unique payment transaction.',
           });
         }
-        // 2. Strict Duplicate Payment Screenshot Image Hash Check
-        if (receiptHash && String(hashValues[i][0] || '').trim().toLowerCase() === receiptHash) {
+        // 2. Strict Duplicate Payment Screenshot Image Hash Check (only for paid registrations)
+        if (!isFeeExempt && receiptHash && String(hashValues[i][0] || '').trim().toLowerCase() === receiptHash) {
           return jsonResponse({
             ok: false,
             error: 'DUPLICATE SCREENSHOT DETECTED: This exact payment screenshot was already submitted under ' + regNo + '. Reusing screenshots is not allowed.',
@@ -277,18 +296,22 @@ function doPost(e) {
       registrationId + '_GOVT_ID_' + safeName
     );
 
-    const receiptLink = saveDataUrlToDrive_(
-      data.receiptDataUrl,
-      receiptsFolder,
-      registrationId + '_TXN_' + normalizedTxn
-    );
+    const receiptLink = isFeeExempt
+      ? 'Not Required (Fee Exempt)'
+      : saveDataUrlToDrive_(
+          data.receiptDataUrl,
+          receiptsFolder,
+          registrationId + '_TXN_' + normalizedTxn
+        );
 
     const sportsList = selectedSports.length > 0
       ? selectedSports.map(function (s) { return typeof s === 'string' ? s : (s.title || ''); }).filter(Boolean).join(', ')
-      : 'Common Sports Pass';
+      : (isDelegateOrCoach ? designation : 'Common Sports Pass');
 
     const timestamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Kolkata', 'dd-MMM-yyyy hh:mm a');
-    const initialStatus = aiStatus === 'AI_VERIFIED' ? 'AI VERIFIED — PENDING FINAL CHECK' : 'PENDING MANUAL REVIEW';
+    const initialStatus = isFeeExempt
+      ? 'APPROVED (FEE EXEMPT)'
+      : (aiStatus === 'AI_VERIFIED' ? 'AI VERIFIED — PENDING FINAL CHECK' : 'PENDING MANUAL REVIEW');
 
     sheet.appendRow([
       registrationId,
