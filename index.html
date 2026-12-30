@@ -221,19 +221,7 @@
       </div>
     </div>
 
-    <!-- SIMPLE TAB BAR -->
-    <div class="card-light rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
-      <button id="tabBtnRegister" type="button" onclick="switchTab('register')"
-        class="py-3 rounded-xl text-sm font-extrabold transition bg-[#0B2A8F] text-white shadow-sm">
-        Registration
-      </button>
-      <button id="tabBtnEvents" type="button" onclick="switchTab('events')"
-        class="py-3 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
-        Sports Events &amp; Rulebook
-      </button>
-    </div>
-
-    <!-- TAB 1: DIRECT REGISTRATION FORM -->
+    <!-- DIRECT REGISTRATION FORM -->
     <main id="tabRegister">
       <form id="sportsRegForm" onsubmit="submitRegistration(event)" class="card-light rounded-3xl p-6 sm:p-8 space-y-7">
 
@@ -581,21 +569,6 @@
       </div>
     </main>
 
-    <!-- TAB 2: OFFICIAL 13 SPORTS EVENTS & RULEBOOK -->
-    <section id="tabEvents" class="hidden card-light rounded-3xl p-6 sm:p-7 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
-        <div>
-          <h2 class="font-display text-xl font-black text-[#0B2A8F]">திறன் '27 — 13 Sports &amp; Rulebook</h2>
-          <p class="text-xs text-slate-500">Single Common Registration Fee: <strong>₹400</strong> per participant (covers all selected sports). Original College ID &amp; Govt ID mandatory.</p>
-        </div>
-        <button type="button" onclick="switchTab('register')"
-          class="px-4 py-2 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold transition">
-          Go to Registration →
-        </button>
-      </div>
-      <div id="eventsListContainer" class="space-y-2.5"></div>
-    </section>
-
   </div>
 
   <div id="printArea" class="hidden"></div>
@@ -773,19 +746,6 @@
         ).join('');
     }
 
-    function switchTab(tab) {
-      const isReg = tab === 'register';
-      document.getElementById('tabRegister').classList.toggle('hidden', !isReg);
-      document.getElementById('tabEvents').classList.toggle('hidden', isReg);
-
-      document.getElementById('tabBtnRegister').className = isReg
-        ? 'py-3 rounded-xl text-sm font-extrabold transition bg-[#0B2A8F] text-white shadow-sm'
-        : 'py-3 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100';
-      document.getElementById('tabBtnEvents').className = !isReg
-        ? 'py-3 rounded-xl text-sm font-extrabold transition bg-[#0B2A8F] text-white shadow-sm'
-        : 'py-3 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900 hover:bg-slate-100';
-    }
-
     function setEntryMode(mode) {
       entryMode = 'sports';
       renderSports();
@@ -857,7 +817,6 @@
       const targetEv = getAllSelectableEvents().find(e => e.id === id);
       if (!gender) {
         showToast('Please select your Gender (Male / Female) in Section 1 first.', true);
-        switchTab('register');
         scrollToGenderField();
         return;
       }
@@ -977,29 +936,6 @@
             </div>
             <div class="shrink-0 text-[10px] font-extrabold ${on ? 'text-emerald-700' : locked ? 'text-amber-700' : 'text-slate-400'}">${on ? '✓ Added' : locked ? 'Max 3' : '+ Add'}</div>
           </button>
-        `;
-      }).join('');
-
-      const tabEventsList = gender
-        ? getAllSelectableEvents().filter(sp => isEventEligibleForGender(sp, gender))
-        : getAllSelectableEvents();
-
-      document.getElementById('eventsListContainer').innerHTML = tabEventsList.map(sp => {
-        const on = selectedIds.has(sp.id);
-        return `
-          <div class="p-3.5 rounded-2xl border ${on ? 'bg-blue-50/70 border-[#1D4ED8]' : 'bg-slate-50 border-slate-200'} flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="text-sm font-bold text-slate-900">${escapeHtml(sp.title)}</div>
-              <div class="text-xs text-slate-500">${escapeHtml(sp.hallOrVenue || '')}</div>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="font-mono-id text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">Included in ₹400</span>
-              <button type="button" onclick="toggleSport('${sp.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${on ? 'bg-emerald-600 text-white' : 'bg-[#0B2A8F] text-white hover:bg-[#1D4ED8]'
-          }">
-                ${on ? '✓ Selected' : 'Select'}
-              </button>
-            </div>
-          </div>
         `;
       }).join('');
     }
