@@ -266,17 +266,17 @@
                   class="text-red-600">*</span></label>
               <div class="grid grid-cols-3 gap-2">
                 <label class="gender-option cursor-pointer">
-                  <input type="radio" name="regGender" value="Male" required class="sr-only" />
+                  <input type="radio" name="regGender" value="Male" required class="sr-only" onchange="onGenderChanged()" />
                   <span
                     class="flex items-center justify-center py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Male</span>
                 </label>
                 <label class="gender-option cursor-pointer">
-                  <input type="radio" name="regGender" value="Female" required class="sr-only" />
+                  <input type="radio" name="regGender" value="Female" required class="sr-only" onchange="onGenderChanged()" />
                   <span
                     class="flex items-center justify-center py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Female</span>
                 </label>
                 <label class="gender-option cursor-pointer">
-                  <input type="radio" name="regGender" value="Other" required class="sr-only" />
+                  <input type="radio" name="regGender" value="Other" required class="sr-only" onchange="onGenderChanged()" />
                   <span
                     class="flex items-center justify-center py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Other</span>
                 </label>
@@ -406,28 +406,47 @@
             </ul>
           </div>
 
-          <!-- TEAM & INDOOR SPORTS (12 SPORTS) -->
+          <!-- TEAM & INDOOR SPORTS (AUTO-FILTERED BY SELECTED GENDER) -->
           <div id="sportsPickerBlock" class="space-y-4">
-            <div class="space-y-2">
-              <div class="text-xs font-extrabold text-[#0B2A8F] uppercase tracking-wide">Team, Court &amp; Indoor Sports (Select all you are competing in):</div>
-              <div id="sportChipsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <!-- Prompt shown until Gender is selected in Section 1 -->
+            <div id="genderSelectPrompt"
+              class="rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-5 text-center space-y-2.5">
+              <div class="text-sm font-extrabold text-[#0B2A8F]">👆 Select Your Gender Above First</div>
+              <p class="text-xs text-slate-600 max-w-md mx-auto">
+                Choose <strong>Male</strong> or <strong>Female</strong> in <strong>Section 1 (Participant Details)</strong> above to automatically display your eligible sports and athletics events.
+              </p>
+              <button type="button" onclick="scrollToGenderField()"
+                class="px-4 py-2 rounded-xl bg-[#0B2A8F] hover:bg-[#1D4ED8] text-white text-xs font-extrabold transition shadow-sm">
+                ↑ Select Gender Now
+              </button>
             </div>
 
-            <!-- ATHLETICS TRACK & FIELD (WITH LIVE MAX-3 INDIVIDUAL LIMIT!) -->
-            <div class="space-y-2 pt-1">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="text-xs font-extrabold text-[#0B2A8F] uppercase tracking-wide">🏃 Athletics — Track &amp; Field:</div>
-                <span id="athLimitCounter" class="font-mono-id text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                  Individual Athletics: 0 / 3 Max (Relays Unlimited)
-                </span>
+            <!-- Filtered Events Container (Shown once Gender is chosen) -->
+            <div id="genderFilteredEventsWrap" class="hidden space-y-4">
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-xs font-extrabold text-[#0B2A8F] uppercase tracking-wide">Team, Court &amp; Indoor Sports:</div>
+                  <span id="genderFilterBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-[#0B2A8F]"></span>
+                </div>
+                <div id="sportChipsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
               </div>
-              <div id="athleticsChipsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-            </div>
 
-            <!-- OPTIONAL TEAM NAME (ONLY IF TEAM SPORT SELECTED) -->
-            <div id="teamNameRow" class="hidden pt-1 space-y-1.5">
-              <label class="block text-xs font-bold text-slate-700">Team Name (Optional — for team sports; 1 team per college allowed)</label>
-              <input id="regTeamName" class="field-input" placeholder="Enter your college team name" />
+              <!-- ATHLETICS TRACK & FIELD (WITH LIVE MAX-3 INDIVIDUAL LIMIT!) -->
+              <div class="space-y-2 pt-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-xs font-extrabold text-[#0B2A8F] uppercase tracking-wide">🏃 Athletics — Track &amp; Field:</div>
+                  <span id="athLimitCounter" class="font-mono-id text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                    Individual Athletics: 0 / 3 Max (Relays Unlimited)
+                  </span>
+                </div>
+                <div id="athleticsChipsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              </div>
+
+              <!-- OPTIONAL TEAM NAME (ONLY IF TEAM SPORT SELECTED) -->
+              <div id="teamNameRow" class="hidden pt-1 space-y-1.5">
+                <label class="block text-xs font-bold text-slate-700">Team Name (Optional — for team sports; 1 team per college allowed)</label>
+                <input id="regTeamName" class="field-input" placeholder="Enter your college team name" />
+              </div>
             </div>
           </div>
 
@@ -612,33 +631,33 @@
 
     // Official 13 Rulebook Sports (All included under Flat ₹400 Common Registration Fee!)
     const FALLBACK_SPORTS = [
-      { id: 'spt_cricket_m', title: '🏏 Cricket (Men)', genderCategory: "Men's", format: '8 Ov (KO) / 10 Ov (SF & Final) • 11–14 Players • White Jersey', isTeamSport: true, fee: 0, hallOrVenue: 'Main Cricket Ground' },
-      { id: 'spt_football_m', title: '⚽ Football (Men)', genderCategory: "Men's", format: '15-5-15 mins • Max 15 Players • Penalties', isTeamSport: true, fee: 0, hallOrVenue: 'Football Ground' },
-      { id: 'spt_volleyball_mw', title: '🏐 Volleyball (Men & Women)', genderCategory: "Men's & Women's", format: '1×30 pts (KO) / 3×15 (SF & Final) • 6+4', isTeamSport: true, fee: 0, hallOrVenue: 'Volleyball Court' },
-      { id: 'spt_basketball_mw', title: '🏀 Basketball (Men & Women)', genderCategory: "Men's & Women's", format: '4 Quarters × 8 mins • Max 10 Players', isTeamSport: true, fee: 0, hallOrVenue: 'Basketball Court' },
-      { id: 'spt_throwball_w', title: '🤾‍♀️ Throwball (Women)', genderCategory: "Women's", format: '1×25 pts (KO) / 3×15 (SF & Final) • 9+3', isTeamSport: true, fee: 0, hallOrVenue: 'Throwball Court' },
-      { id: 'spt_badminton_mw', title: '🏸 Badminton (Men & Women)', genderCategory: "Men's & Women's", format: 'Team (2S + 1D) • 15/21 pts • MAVIS 350 • Non-marking shoes', isTeamSport: true, fee: 0, hallOrVenue: 'Indoor Shuttle Hall' },
-      { id: 'spt_futsal_m', title: '⚽ Futsal (Men)', genderCategory: "Men's", format: '7-3-7 mins • 5+3 Rolling Subs • Penalties', isTeamSport: true, fee: 0, hallOrVenue: 'Campus Futsal Turf' },
-      { id: 'spt_khokho_w', title: '🏃‍♀️ Kho-Kho (Women)', genderCategory: "Women's", format: '2 Innings • 5-2-5 min Turns • 9+3 Players', isTeamSport: true, fee: 0, hallOrVenue: 'Kho-Kho Ground' },
-      { id: 'spt_tt_mw', title: '🏓 Table Tennis (Men & Women)', genderCategory: "Men's & Women's", format: 'Singles & Doubles • 3×11 (KO) / 5×11 (SF & Final)', isTeamSport: false, fee: 0, hallOrVenue: 'Recreation Hall' },
-      { id: 'spt_tennis_mw', title: '🎾 Tennis (Men & Women)', genderCategory: "Men's & Women's", format: 'Singles & Doubles • Best of 7/11 Games • 1-Pt Deuce', isTeamSport: false, fee: 0, hallOrVenue: 'Tennis Court' },
-      { id: 'spt_carrom_mw', title: '🎯 Carrom (Men & Women)', genderCategory: "Men's & Women's", format: '2 or 4 Players • Knockout • First to 21 Points', isTeamSport: false, fee: 0, hallOrVenue: 'Indoor Hall B' },
-      { id: 'spt_chess_mw', title: '♟️ Chess (Men & Women)', genderCategory: "Men's & Women's", format: 'Knockout • No Time Limit • 2 Participants/College', isTeamSport: false, fee: 0, hallOrVenue: 'Seminar Hall B' },
+      { id: 'spt_cricket_m', title: '🏏 Cricket (Men)', gender: 'male', genderCategory: "Men's", isTeamSport: true, fee: 0, hallOrVenue: 'Main Cricket Ground' },
+      { id: 'spt_football_m', title: '⚽ Football (Men)', gender: 'male', genderCategory: "Men's", isTeamSport: true, fee: 0, hallOrVenue: 'Football Ground' },
+      { id: 'spt_volleyball_mw', title: '🏐 Volleyball', gender: 'both', genderCategory: "Men's & Women's", isTeamSport: true, fee: 0, hallOrVenue: 'Volleyball Court' },
+      { id: 'spt_basketball_mw', title: '🏀 Basketball', gender: 'both', genderCategory: "Men's & Women's", isTeamSport: true, fee: 0, hallOrVenue: 'Basketball Court' },
+      { id: 'spt_throwball_w', title: '🤾‍♀️ Throwball (Women)', gender: 'female', genderCategory: "Women's", isTeamSport: true, fee: 0, hallOrVenue: 'Throwball Court' },
+      { id: 'spt_badminton_mw', title: '🏸 Badminton', gender: 'both', genderCategory: "Men's & Women's", isTeamSport: true, fee: 0, hallOrVenue: 'Indoor Shuttle Hall' },
+      { id: 'spt_futsal_m', title: '⚽ Futsal (Men)', gender: 'male', genderCategory: "Men's", isTeamSport: true, fee: 0, hallOrVenue: 'Campus Futsal Turf' },
+      { id: 'spt_khokho_w', title: '🏃‍♀️ Kho-Kho (Women)', gender: 'female', genderCategory: "Women's", isTeamSport: true, fee: 0, hallOrVenue: 'Kho-Kho Ground' },
+      { id: 'spt_tt_mw', title: '🏓 Table Tennis', gender: 'both', genderCategory: "Men's & Women's", isTeamSport: false, fee: 0, hallOrVenue: 'Recreation Hall' },
+      { id: 'spt_tennis_mw', title: '🎾 Tennis', gender: 'both', genderCategory: "Men's & Women's", isTeamSport: false, fee: 0, hallOrVenue: 'Tennis Court' },
+      { id: 'spt_carrom_mw', title: '🎯 Carrom', gender: 'both', genderCategory: "Men's & Women's", isTeamSport: false, fee: 0, hallOrVenue: 'Indoor Hall B' },
+      { id: 'spt_chess_mw', title: '♟️ Chess', gender: 'both', genderCategory: "Men's & Women's", isTeamSport: false, fee: 0, hallOrVenue: 'Seminar Hall B' },
     ];
 
     // Official Athletics Track & Field Events (Max 3 Individual Events per athlete; Relays excluded!)
     const ATHLETICS_EVENTS = [
-      { id: 'ath_100m', title: 'Athletics: 100m', genderCategory: "Men & Women", format: 'Track • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Athletics Track' },
-      { id: 'ath_400m', title: 'Athletics: 400m', genderCategory: "Men & Women", format: 'Track • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Athletics Track' },
-      { id: 'ath_800m_w', title: 'Athletics: 800m (Women)', genderCategory: "Women's", format: 'Track • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Athletics Track' },
-      { id: 'ath_1500m_m', title: 'Athletics: 1500m (Men)', genderCategory: "Men's", format: 'Track • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Athletics Track' },
-      { id: 'ath_long_jump', title: 'Athletics: Long Jump', genderCategory: "Men & Women", format: 'Field • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Jumping Pit' },
-      { id: 'ath_triple_jump', title: 'Athletics: Triple Jump', genderCategory: "Men & Women", format: 'Field • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Jumping Pit' },
-      { id: 'ath_shot_put', title: 'Athletics: Shot Put', genderCategory: "Men & Women", format: 'Field • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Throwing Arena' },
-      { id: 'ath_discus', title: 'Athletics: Discus Throw', genderCategory: "Men & Women", format: 'Field • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Throwing Arena' },
-      { id: 'ath_javelin', title: 'Athletics: Javelin Throw', genderCategory: "Men & Women", format: 'Field • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Throwing Arena' },
-      { id: 'ath_high_jump', title: 'Athletics: High Jump', genderCategory: "Men & Women", format: 'Field • Individual', isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'High Jump Mat' },
-      { id: 'ath_4x100_relay', title: 'Athletics: 4×100m Relay (Men / Women / Mixed)', genderCategory: "Men / Women / Mixed", format: 'Track Relay • Not counted in 3-event limit', isAthleticsIndividual: false, isTeamSport: true, fee: 0, hallOrVenue: 'Athletics Track' },
+      { id: 'ath_100m', title: 'Athletics: 100m', gender: 'both', genderCategory: "Men & Women", isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Athletics Track' },
+      { id: 'ath_400m', title: 'Athletics: 400m', gender: 'both', genderCategory: "Men & Women", isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Athletics Track' },
+      { id: 'ath_800m_w', title: 'Athletics: 800m (Women)', gender: 'female', genderCategory: "Women's", isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Athletics Track' },
+      { id: 'ath_1500m_m', title: 'Athletics: 1500m (Men)', gender: 'male', genderCategory: "Men's", isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Athletics Track' },
+      { id: 'ath_long_jump', title: 'Athletics: Long Jump', gender: 'both', genderCategory: "Men & Women", isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Jumping Pit' },
+      { id: 'ath_triple_jump', title: 'Athletics: Triple Jump', gender: 'both', genderCategory: "Men & Women", isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Jumping Pit' },
+      { id: 'ath_shot_put', title: 'Athletics: Shot Put', gender: 'both', genderCategory: "Men & Women", isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Throwing Arena' },
+      { id: 'ath_discus', title: 'Athletics: Discus Throw', gender: 'both', genderCategory: "Men & Women", isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Throwing Arena' },
+      { id: 'ath_javelin', title: 'Athletics: Javelin Throw', gender: 'both', genderCategory: "Men & Women", isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'Throwing Arena' },
+      { id: 'ath_high_jump', title: 'Athletics: High Jump', gender: 'both', genderCategory: "Men & Women", isAthleticsIndividual: true, isTeamSport: false, fee: 0, hallOrVenue: 'High Jump Mat' },
+      { id: 'ath_4x100_relay', title: 'Athletics: 4×100m Relay', gender: 'both', genderCategory: "Men / Women / Mixed", isAthleticsIndividual: false, isTeamSport: true, fee: 0, hallOrVenue: 'Athletics Track' },
     ];
 
     let sportsCatalog = FALLBACK_SPORTS;
@@ -780,11 +799,57 @@
       return [...FALLBACK_SPORTS, ...ATHLETICS_EVENTS];
     }
 
+    function getSelectedGender() {
+      const checked = document.querySelector('input[name="regGender"]:checked');
+      return checked ? checked.value : '';
+    }
+
+    function isEventEligibleForGender(sp, gender) {
+      if (!gender) return false;
+      if (gender === 'Male') return sp.gender === 'male' || sp.gender === 'both';
+      if (gender === 'Female') return sp.gender === 'female' || sp.gender === 'both';
+      return true; // 'Other' sees all events
+    }
+
+    function scrollToGenderField() {
+      const el = document.querySelector('input[name="regGender"]');
+      if (el && el.closest('div')) {
+        el.closest('div').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function onGenderChanged() {
+      const gender = getSelectedGender();
+      let removedCount = 0;
+      getAllSelectableEvents().forEach(sp => {
+        if (selectedIds.has(sp.id) && !isEventEligibleForGender(sp, gender)) {
+          selectedIds.delete(sp.id);
+          removedCount++;
+        }
+      });
+      if (removedCount > 0) {
+        showToast(`Updated sports list for ${gender} participants (${removedCount} ineligible event${removedCount > 1 ? 's' : ''} removed).`);
+      }
+      renderSports();
+    }
+
     function getSelectedIndividualAthleticsCount() {
       return ATHLETICS_EVENTS.filter(a => a.isAthleticsIndividual && selectedIds.has(a.id)).length;
     }
 
     function toggleSport(id) {
+      const gender = getSelectedGender();
+      const targetEv = getAllSelectableEvents().find(e => e.id === id);
+      if (!gender) {
+        showToast('Please select your Gender (Male / Female) in Section 1 first.', true);
+        switchTab('register');
+        scrollToGenderField();
+        return;
+      }
+      if (targetEv && !isEventEligibleForGender(targetEv, gender)) {
+        showToast(`${targetEv.title} is only open to ${targetEv.genderCategory} participants.`, true);
+        return;
+      }
       if (selectedIds.has(id)) {
         selectedIds.delete(id);
       } else {
@@ -808,6 +873,7 @@
     }
 
     function renderSports() {
+      const gender = getSelectedGender();
       const selected = getSelectedSports();
       const totalFee = COMMON_REGISTRATION_FEE;
       const indAthCount = getSelectedIndividualAthleticsCount();
@@ -817,6 +883,30 @@
         ? `Common Registration Fee (${selected.length} event${selected.length > 1 ? 's' : ''} included): ₹${totalFee}`
         : `Common Registration Fee (All Selected Events Included): ₹${totalFee}`;
       document.getElementById('feeGrandTotalText').textContent = `Total Payable: ₹${totalFee}`;
+
+      const promptEl = document.getElementById('genderSelectPrompt');
+      const wrapEl = document.getElementById('genderFilteredEventsWrap');
+      const badgeEl = document.getElementById('genderFilterBadge');
+
+      if (!gender) {
+        if (promptEl) promptEl.classList.remove('hidden');
+        if (wrapEl) wrapEl.classList.add('hidden');
+      } else {
+        if (promptEl) promptEl.classList.add('hidden');
+        if (wrapEl) wrapEl.classList.remove('hidden');
+        if (badgeEl) {
+          if (gender === 'Male') {
+            badgeEl.textContent = "👨 Men's & Open Events";
+            badgeEl.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-[#0B2A8F]';
+          } else if (gender === 'Female') {
+            badgeEl.textContent = "👩 Women's & Open Events";
+            badgeEl.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-pink-100 text-pink-800';
+          } else {
+            badgeEl.textContent = '🏅 All Eligible Events';
+            badgeEl.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          }
+        }
+      }
 
       const athCounter = document.getElementById('athLimitCounter');
       if (athCounter) {
@@ -829,7 +919,10 @@
       const hasTeam = selected.some(s => s.isTeamSport);
       document.getElementById('teamNameRow').classList.toggle('hidden', !hasTeam);
 
-      document.getElementById('sportChipsContainer').innerHTML = FALLBACK_SPORTS.map(sp => {
+      const eligibleSports = gender ? FALLBACK_SPORTS.filter(sp => isEventEligibleForGender(sp, gender)) : [];
+      const eligibleAthletics = gender ? ATHLETICS_EVENTS.filter(sp => isEventEligibleForGender(sp, gender)) : [];
+
+      document.getElementById('sportChipsContainer').innerHTML = eligibleSports.map(sp => {
         const on = selectedIds.has(sp.id);
         return `
           <button
@@ -850,7 +943,7 @@
         `;
       }).join('');
 
-      document.getElementById('athleticsChipsContainer').innerHTML = ATHLETICS_EVENTS.map(sp => {
+      document.getElementById('athleticsChipsContainer').innerHTML = eligibleAthletics.map(sp => {
         const on = selectedIds.has(sp.id);
         const locked = !on && sp.isAthleticsIndividual && indAthCount >= MAX_INDIVIDUAL_ATHLETICS;
         return `
@@ -874,17 +967,18 @@
 
       document.getElementById('eventsListContainer').innerHTML = getAllSelectableEvents().map(sp => {
         const on = selectedIds.has(sp.id);
+        const eligible = !gender || isEventEligibleForGender(sp, gender);
         return `
-          <div class="p-3.5 rounded-2xl border ${on ? 'bg-blue-50/70 border-[#1D4ED8]' : 'bg-slate-50 border-slate-200'} flex flex-wrap items-center justify-between gap-3">
+          <div class="p-3.5 rounded-2xl border ${on ? 'bg-blue-50/70 border-[#1D4ED8]' : 'bg-slate-50 border-slate-200'} ${eligible ? '' : 'opacity-60'} flex flex-wrap items-center justify-between gap-3">
             <div>
               <div class="text-sm font-bold text-slate-900">${escapeHtml(sp.title)}</div>
               <div class="text-xs text-slate-500">${escapeHtml(sp.genderCategory || '')} • ${escapeHtml(sp.hallOrVenue || '')}</div>
             </div>
             <div class="flex items-center gap-3">
               <span class="font-mono-id text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">Included in ₹400</span>
-              <button type="button" onclick="toggleSport('${sp.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${on ? 'bg-emerald-600 text-white' : 'bg-[#0B2A8F] text-white hover:bg-[#1D4ED8]'
+              <button type="button" onclick="toggleSport('${sp.id}')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${on ? 'bg-emerald-600 text-white' : eligible ? 'bg-[#0B2A8F] text-white hover:bg-[#1D4ED8]' : 'bg-slate-300 text-slate-600'
           }">
-                ${on ? '✓ Selected' : 'Select'}
+                ${on ? '✓ Selected' : eligible ? 'Select' : sp.genderCategory + ' Only'}
               </button>
             </div>
           </div>
