@@ -788,72 +788,72 @@
     const BASE_ENTRY_FEE = COMMON_REGISTRATION_FEE;
     const MAX_INDIVIDUAL_ATHLETICS = 3;
 
-    // Official MGR University Zone II (East) Participating Colleges
+    // Official MGR University Zone II (East) Participating Colleges (with Official MGR Inst Codes)
     // Segregated by College Type & sorted A-Z inside each category (Dental 1st, Host College GDCH Cuddalore #1)
     const COLLEGE_LIST = [
       // 1. Dental Colleges (kept in exact order — code '01' is Host College ₹0 Fee Exempt)
-      { code: '01', group: 'DENTAL COLLEGES', name: 'Government Dental College & Hospital, Cuddalore' },
-      { code: '02', group: 'DENTAL COLLEGES', name: 'Government Dental College, Pudukkottai' },
+      { code: '01', mgrCode: '949', group: 'DENTAL COLLEGES', name: 'Government Dental College & Hospital, Cuddalore' },
+      { code: '02', mgrCode: '988', group: 'DENTAL COLLEGES', name: 'Government Dental College, Pudukkottai' },
 
       // 2. Medical Colleges (A-Z)
-      { code: '03', group: 'MEDICAL COLLEGES', name: 'Government Medical College and Hospital, Cuddalore' },
-      { code: '04', group: 'MEDICAL COLLEGES', name: 'Government Medical College, Nagapattinam' },
-      { code: '05', group: 'MEDICAL COLLEGES', name: 'Government Medical College, Pudukkottai' },
-      { code: '06', group: 'MEDICAL COLLEGES', name: 'Government Thiruvarur Medical College, Thiruvarur' },
-      { code: '07', group: 'MEDICAL COLLEGES', name: 'Thanjavur Medical College, Thanjavur' },
+      { code: '03', mgrCode: '940 / 951 / 952 / 981', group: 'MEDICAL COLLEGES', name: 'Government Medical College and Hospital, Cuddalore' },
+      { code: '04', mgrCode: '930', group: 'MEDICAL COLLEGES', name: 'Government Medical College, Nagapattinam' },
+      { code: '05', mgrCode: '673 / 768', group: 'MEDICAL COLLEGES', name: 'Government Medical College, Pudukkottai' },
+      { code: '06', mgrCode: '400 / 762', group: 'MEDICAL COLLEGES', name: 'Government Thiruvarur Medical College, Thiruvarur' },
+      { code: '07', mgrCode: '5 / 764', group: 'MEDICAL COLLEGES', name: 'Thanjavur Medical College, Thanjavur' },
 
       // 3. Siddha Colleges (A-Z)
-      { code: '08', group: 'SIDDHA COLLEGES', name: 'Sir Issac Newton Siddha Medical College, Pappakovil, Nagapattinam' },
+      { code: '08', mgrCode: '983', group: 'SIDDHA COLLEGES', name: 'Sir Issac Newton Siddha Medical College, Pappakovil, Nagapattinam' },
 
       // 4. BNYS (Naturopathy & Yoga) Colleges (A-Z)
-      { code: '09', group: 'BNYS (NATUROPATHY & YOGA) COLLEGES', name: 'Annai College of Naturopathy and Yoga Science, Thanjavur' },
-      { code: '10', group: 'BNYS (NATUROPATHY & YOGA) COLLEGES', name: 'Mother Terasa Naturopathy and Yoga Medical College, Pudukkottai' },
-      { code: '11', group: 'BNYS (NATUROPATHY & YOGA) COLLEGES', name: 'Sir Issac Newton Naturopathy and Yoga Medical College, Nagapattinam' },
+      { code: '09', mgrCode: '735', group: 'BNYS (NATUROPATHY & YOGA) COLLEGES', name: 'Annai College of Naturopathy and Yoga Science, Thanjavur' },
+      { code: '10', mgrCode: '808', group: 'BNYS (NATUROPATHY & YOGA) COLLEGES', name: 'Mother Terasa Naturopathy and Yoga Medical College, Pudukkottai' },
+      { code: '11', mgrCode: '837', group: 'BNYS (NATUROPATHY & YOGA) COLLEGES', name: 'Sir Issac Newton Naturopathy and Yoga Medical College, Nagapattinam' },
 
       // 5. Pharmacy Colleges (A-Z)
-      { code: '12', group: 'PHARMACY COLLEGES', name: 'Dr. Kalam College of Pharmacy, Thanjavur' },
-      { code: '13', group: 'PHARMACY COLLEGES', name: 'Edayathangudy G.S. Pillay College of Pharmacy, Nagapattinam' },
-      { code: '14', group: 'PHARMACY COLLEGES', name: 'Kamarajar College of Pharmacy, Cuddalore' },
-      { code: '15', group: 'PHARMACY COLLEGES', name: 'Mayor Radhakrishnan College of Pharmacy, Cuddalore' },
-      { code: '16', group: 'PHARMACY COLLEGES', name: 'Mother Terasa College of Pharmacy, Pudukkottai' },
-      { code: '17', group: 'PHARMACY COLLEGES', name: 'Sir Issac Newton College of Pharmacy, Nagapattinam' },
-      { code: '18', group: 'PHARMACY COLLEGES', name: 'Sree Bhavani College of Pharmacy, Cuddalore' },
+      { code: '12', mgrCode: '732', group: 'PHARMACY COLLEGES', name: 'Dr. Kalam College of Pharmacy, Thanjavur' },
+      { code: '13', mgrCode: '127', group: 'PHARMACY COLLEGES', name: 'Edayathangudy G.S. Pillay College of Pharmacy, Nagapattinam' },
+      { code: '14', mgrCode: '855', group: 'PHARMACY COLLEGES', name: 'Kamarajar College of Pharmacy, Cuddalore' },
+      { code: '15', mgrCode: '858', group: 'PHARMACY COLLEGES', name: 'Mayor Radhakrishnan College of Pharmacy, Cuddalore' },
+      { code: '16', mgrCode: '784', group: 'PHARMACY COLLEGES', name: 'Mother Terasa College of Pharmacy, Pudukkottai' },
+      { code: '17', mgrCode: '860', group: 'PHARMACY COLLEGES', name: 'Sir Issac Newton College of Pharmacy, Nagapattinam' },
+      { code: '18', mgrCode: '783', group: 'PHARMACY COLLEGES', name: 'Sree Bhavani College of Pharmacy, Cuddalore' },
 
       // 6. Nursing Colleges (A-Z)
-      { code: '19', group: 'NURSING COLLEGES', name: 'Andavar College of Nursing, Nagapattinam' },
-      { code: '20', group: 'NURSING COLLEGES', name: 'Annai College of Nursing, Thanjavur' },
-      { code: '21', group: 'NURSING COLLEGES', name: 'Bharath College of Nursing, Thiruvarur' },
-      { code: '22', group: 'NURSING COLLEGES', name: "Doctor's College of Nursing, Pudukkottai" },
-      { code: '23', group: 'NURSING COLLEGES', name: 'E.G.S. Pillay College of Nursing, Nagapattinam' },
-      { code: '24', group: 'NURSING COLLEGES', name: 'Government College of Nursing, Cuddalore' },
-      { code: '25', group: 'NURSING COLLEGES', name: 'Kalaimahal College of Nursing, Mayiladuthurai' },
-      { code: '26', group: 'NURSING COLLEGES', name: 'Kamarajar College of Nursing, Cuddalore' },
-      { code: '27', group: 'NURSING COLLEGES', name: 'Karpaga Vinayaga College of Nursing, Pudukkottai' },
-      { code: '28', group: 'NURSING COLLEGES', name: 'Karthikeyan College of Nursing, Nagapattinam' },
-      { code: '29', group: 'NURSING COLLEGES', name: 'Keerai Thamilselvan College of Nursing, Pudukkottai' },
-      { code: '30', group: 'NURSING COLLEGES', name: 'Mannai Narayanasamy College of Nursing, Thanjavur' },
-      { code: '31', group: 'NURSING COLLEGES', name: 'Mother Terasa College of Nursing, Pudukkottai' },
-      { code: '32', group: 'NURSING COLLEGES', name: 'Mount Zion College of Nursing, Pudukkottai' },
-      { code: '33', group: 'NURSING COLLEGES', name: 'Our Lady of Health College of Nursing, Thanjavur' },
-      { code: '34', group: 'NURSING COLLEGES', name: 'Sacred Heart College of Nursing, Thanjavur' },
-      { code: '35', group: 'NURSING COLLEGES', name: 'Sir Issac Newton College of Nursing, Nagapattinam' },
-      { code: '36', group: 'NURSING COLLEGES', name: 'St. Xavier College of Nursing, Thanjavur' },
-      { code: '37', group: 'NURSING COLLEGES', name: 'Velammal Meignanaguru College of Nursing, Thiruvarur' },
+      { code: '19', mgrCode: '693', group: 'NURSING COLLEGES', name: 'Andavar College of Nursing, Nagapattinam' },
+      { code: '20', mgrCode: '807', group: 'NURSING COLLEGES', name: 'Annai College of Nursing, Thanjavur' },
+      { code: '21', mgrCode: '1012', group: 'NURSING COLLEGES', name: 'Bharath College of Nursing, Thiruvarur' },
+      { code: '22', mgrCode: '314', group: 'NURSING COLLEGES', name: "Doctor's College of Nursing, Pudukkottai" },
+      { code: '23', mgrCode: '907', group: 'NURSING COLLEGES', name: 'E.G.S. Pillay College of Nursing, Nagapattinam' },
+      { code: '24', mgrCode: '950', group: 'NURSING COLLEGES', name: 'Government College of Nursing, Cuddalore' },
+      { code: '25', mgrCode: '880', group: 'NURSING COLLEGES', name: 'Kalaimahal College of Nursing, Mayiladuthurai' },
+      { code: '26', mgrCode: '920', group: 'NURSING COLLEGES', name: 'Kamarajar College of Nursing, Cuddalore' },
+      { code: '27', mgrCode: '288', group: 'NURSING COLLEGES', name: 'Karpaga Vinayaga College of Nursing, Pudukkottai' },
+      { code: '28', mgrCode: '624', group: 'NURSING COLLEGES', name: 'Karthikeyan College of Nursing, Nagapattinam' },
+      { code: '29', mgrCode: '322', group: 'NURSING COLLEGES', name: 'Keerai Thamilselvan College of Nursing, Pudukkottai' },
+      { code: '30', mgrCode: '339', group: 'NURSING COLLEGES', name: 'Mannai Narayanasamy College of Nursing, Thanjavur' },
+      { code: '31', mgrCode: '658', group: 'NURSING COLLEGES', name: 'Mother Terasa College of Nursing, Pudukkottai' },
+      { code: '32', mgrCode: '331', group: 'NURSING COLLEGES', name: 'Mount Zion College of Nursing, Pudukkottai' },
+      { code: '33', mgrCode: '305', group: 'NURSING COLLEGES', name: 'Our Lady of Health College of Nursing, Thanjavur' },
+      { code: '34', mgrCode: '323', group: 'NURSING COLLEGES', name: 'Sacred Heart College of Nursing, Thanjavur' },
+      { code: '35', mgrCode: '733', group: 'NURSING COLLEGES', name: 'Sir Issac Newton College of Nursing, Nagapattinam' },
+      { code: '36', mgrCode: '392', group: 'NURSING COLLEGES', name: 'St. Xavier College of Nursing, Thanjavur' },
+      { code: '37', mgrCode: '1011', group: 'NURSING COLLEGES', name: 'Velammal Meignanaguru College of Nursing, Thiruvarur' },
 
       // 7. Physiotherapy Colleges (A-Z)
-      { code: '38', group: 'PHYSIOTHERAPY COLLEGES', name: 'Annai College of Physiotherapy, Thanjavur' },
-      { code: '39', group: 'PHYSIOTHERAPY COLLEGES', name: 'Government Medical College, Cuddalore (Physiotherapy)' },
-      { code: '40', group: 'PHYSIOTHERAPY COLLEGES', name: 'Mother Terasa College of Physiotherapy, Pudukkottai' },
-      { code: '41', group: 'PHYSIOTHERAPY COLLEGES', name: 'Sir Issac Newton College of Physiotherapy – Institute of Medical Science, Nagapattinam' },
-      { code: '42', group: 'PHYSIOTHERAPY COLLEGES', name: 'Sir Issac Newton College of Physiotherapy, Nagapattinam' },
+      { code: '38', mgrCode: '866', group: 'PHYSIOTHERAPY COLLEGES', name: 'Annai College of Physiotherapy, Thanjavur' },
+      { code: '39', mgrCode: '951 / 952', group: 'PHYSIOTHERAPY COLLEGES', name: 'Government Medical College, Cuddalore (Physiotherapy)' },
+      { code: '40', mgrCode: '886', group: 'PHYSIOTHERAPY COLLEGES', name: 'Mother Terasa College of Physiotherapy, Pudukkottai' },
+      { code: '41', mgrCode: '868', group: 'PHYSIOTHERAPY COLLEGES', name: 'Sir Issac Newton College of Physiotherapy – Institute of Medical Science, Nagapattinam' },
+      { code: '42', mgrCode: '730', group: 'PHYSIOTHERAPY COLLEGES', name: 'Sir Issac Newton College of Physiotherapy, Nagapattinam' },
 
       // 8. Occupational Therapy Colleges (A-Z)
-      { code: '43', group: 'OCCUPATIONAL THERAPY COLLEGES', name: 'Annai College of Occupational Therapy, Thanjavur' },
+      { code: '43', mgrCode: '917', group: 'OCCUPATIONAL THERAPY COLLEGES', name: 'Annai College of Occupational Therapy, Thanjavur' },
 
       // 9. Paramedical & Allied Health Colleges (A-Z)
-      { code: '44', group: 'PARAMEDICAL & ALLIED HEALTH COLLEGES', name: 'Mannai Narayanasamy Para Medical College, Thanjavur' },
-      { code: '45', group: 'PARAMEDICAL & ALLIED HEALTH COLLEGES', name: 'Mother Terasa Institute of Paramedical and Allied Health Science, Pudukkottai' },
-      { code: '46', group: 'PARAMEDICAL & ALLIED HEALTH COLLEGES', name: 'O.P.R. Memorial College of Para Medical Sciences, Cuddalore' },
+      { code: '44', mgrCode: '151', group: 'PARAMEDICAL & ALLIED HEALTH COLLEGES', name: 'Mannai Narayanasamy Para Medical College, Thanjavur' },
+      { code: '45', mgrCode: '885', group: 'PARAMEDICAL & ALLIED HEALTH COLLEGES', name: 'Mother Terasa Institute of Paramedical and Allied Health Science, Pudukkottai' },
+      { code: '46', mgrCode: '338', group: 'PARAMEDICAL & ALLIED HEALTH COLLEGES', name: 'O.P.R. Memorial College of Para Medical Sciences, Cuddalore' },
     ];
 
     // Official 13 Rulebook Sports (All included under Flat ₹400 Common Registration Fee!)
@@ -978,10 +978,10 @@
         }
         byGroup[g].push(c);
       });
-      sel.innerHTML = `<option value="">-- Select Your College --</option>` +
+      sel.innerHTML = `<option value="">-- Select Your College (by MGR Inst Code / Name) --</option>` +
         groups.map(g =>
           `<optgroup label="${escapeHtml(g)}">` +
-          byGroup[g].map(c => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.name)}</option>`).join('') +
+          byGroup[g].map(c => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.mgrCode ? `${c.mgrCode} — ${c.name}` : c.name)}</option>`).join('') +
           `</optgroup>`
         ).join('');
     }
